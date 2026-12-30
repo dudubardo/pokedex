@@ -166,7 +166,7 @@ function queueCloudSave(){
  syncQueue=syncQueue.then(()=>persistCloudSnapshot(uid,snapshot)).then(()=>{if(currentUser?.id===uid)$('saveStatus').textContent='☁ Coleção sincronizada'}).catch(err=>{console.error('Falha ao sincronizar coleção:',err);if(currentUser?.id===uid)$('saveStatus').textContent='⚠ Erro ao sincronizar — tente novamente'});
 }
 async function persistCloudSnapshot(uid,snapshot){
- const albums=snapshot.albums.map(a=>({user_id:uid,id:a.id,name:a.name,created_at:new Date(Number(a.createdAt)||Date.now()).toISOString()}));
+ const albums=snapshot.albums.map(a=>({user_id:uid,id:a.id,name:a.name,created_at:Number(a.createdAt)||Date.now()}));
  const cards=snapshot.cards.map(c=>({user_id:uid,key:c.key,id:c.id,name:c.name,image:c.image||'',language:c.language||'en',pokemon_key:c.pokemonKey||null,pokemon_name:c.pokemonName||'',dex_id:Number(c.dexId)||null,collection_id:c.collectionId||null,set_id:c.setId||'',local_id:c.localId||'',set_name:c.setName||'',added_at:c.addedAt||Date.now()}));
  const marks=snapshot.marks.map(key=>({user_id:uid,pokemon_key:key}));
  // Primeiro grava/atualiza os dados atuais; só depois remove o que deixou de existir.
@@ -197,7 +197,7 @@ async function loadCloudCollection(user){
  }
  if(hasRemote){
   manualOwned=new Set(marksRes.data.map(x=>x.pokemon_key));
-  albumCollections=albumsRes.data.map(a=>({id:a.id,name:a.name,createdAt:Date.parse(a.created_at)||Date.now()}));
+  albumCollections=albumsRes.data.map(a=>({id:a.id,name:a.name,createdAt:Number(a.created_at)||Date.now()}));
   albumCards=cardsRes.data.map(c=>({key:c.key,id:c.id,name:c.name,image:c.image||'',language:c.language||'en',pokemonKey:c.pokemon_key||'',pokemonName:c.pokemon_name||'',dexId:c.dex_id,collectionId:c.collection_id||'',setId:c.set_id||'',localId:c.local_id||'',setName:c.set_name||'',addedAt:Number(c.added_at)||Date.now()}));
  }else if(owner!==user.id){manualOwned=new Set();albumCollections=[];albumCards=[]}
  localStorage.setItem(LOCAL_OWNER_KEY,user.id);persistLocal();
