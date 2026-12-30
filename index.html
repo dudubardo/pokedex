@@ -864,8 +864,9 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
  holder.innerHTML='';pagination.innerHTML='';
  try{
   const filter=numberMatch?'localId='+encodeURIComponent(String(Number(numberMatch[1]))):'name='+encodeURIComponent(query);
+  const categoryByLanguage={fr:'Pokémon',es:'Pokémon',it:'Pokémon',pt:'Pokémon',de:'Pokémon'};
   const responses=await Promise.all(languages.map(async lang=>{
-   try{const response=await fetch('https://api.tcgdex.net/v2/'+lang+'/cards?'+filter+'&category=eq:Pokemon&pagination:page=1&pagination:itemsPerPage=250');if(!response.ok)return [];const rows=await response.json();return Array.isArray(rows)?rows.map(card=>({...card,language:lang})):[]}catch(e){return []}
+   try{const category=categoryByLanguage[lang]||'Pokemon';const response=await fetch('https://api.tcgdex.net/v2/'+lang+'/cards?'+filter+'&category=eq:'+encodeURIComponent(category)+'&pagination:page=1&pagination:itemsPerPage=250');if(!response.ok){console.warn('TCGdex '+lang+' respondeu '+response.status);return []}const rows=await response.json();return Array.isArray(rows)?rows.map(card=>({...card,language:lang})):[]}catch(e){console.warn('Falha na busca TCGdex '+lang,e);return []}
   }));
   let cards=responses.flat();
   if(token!==homeSearchToken)return;
