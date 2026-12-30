@@ -190,16 +190,14 @@ async function loadCloudCollection(user){
  ]);
  for(const r of [marksRes,albumsRes,cardsRes])if(r.error)throw r.error;
  const hasRemote=marksRes.data.length+albumsRes.data.length+cardsRes.data.length>0;
- const owner=localStorage.getItem(LOCAL_OWNER_KEY);
- if(!hasRemote && localHasCollection() && (!owner||owner===user.id)){
-  const choice=await Swal.fire({title:'Importar sua coleção atual?',text:'Encontramos marcações e/ou cartas salvas neste navegador. Deseja copiá-las para sua conta na nuvem?',icon:'question',showCancelButton:true,confirmButtonText:'Importar coleção',cancelButtonText:'Começar vazia',reverseButtons:true,background:'#242131',color:'#f5f1ff',confirmButtonColor:'#8b6bd6',cancelButtonColor:'#514b61'});
-  if(choice.isConfirmed){await persistCloudSnapshot(user.id,{marks:[...manualOwned],albums:albumCollections,cards:albumCards});localStorage.setItem(LOCAL_OWNER_KEY,user.id);return}
- }
  if(hasRemote){
   manualOwned=new Set(marksRes.data.map(x=>x.pokemon_key));
   albumCollections=albumsRes.data.map(a=>({id:a.id,name:a.name,createdAt:Number(a.created_at)||Date.now()}));
   albumCards=cardsRes.data.map(c=>({key:c.key,id:c.id,name:c.name,image:c.image||'',language:c.language||'en',pokemonKey:c.pokemon_key||'',pokemonName:c.pokemon_name||'',dexId:c.dex_id,collectionId:c.collection_id||'',setId:c.set_id||'',localId:c.local_id||'',setName:c.set_name||'',addedAt:Number(c.added_at)||Date.now()}));
- }else if(owner!==user.id){manualOwned=new Set();albumCollections=[];albumCards=[]}
+ }else{
+  // Conta nova: começa vazia. Não importa dados locais deste navegador.
+  manualOwned=new Set();albumCollections=[];albumCards=[];
+ }
  localStorage.setItem(LOCAL_OWNER_KEY,user.id);persistLocal();
 }
 async function activateUser(user){
@@ -207,7 +205,7 @@ async function activateUser(user){
  if(activeUserId===user.id&&activationPromise)return activationPromise;
  activeUserId=user.id;currentUser=user;dataReady=false;$('saveStatus').textContent='☁ Carregando sua coleção...';
  activationPromise=(async()=>{
-  try{await loadCloudCollection(user);dataReady=true;$('authGate').hidden=true;$('signOutBtn').hidden=false;$('saveStatus').textContent='☁ Coleção sincronizada';refreshCollectionControls();renderAlbum();render();updateStats()}
+  try{await loadCloudCollection(user);dataReady=true;if(document.activeElement&&$('authGate').contains(document.activeElement))document.activeElement.blur();$('authGate').hidden=true;$('signOutBtn').hidden=false;$('saveStatus').textContent='☁ Coleção sincronizada';refreshCollectionControls();renderAlbum();render();updateStats()}
   catch(err){console.error(err);currentUser=null;activeUserId=null;$('authError').textContent='Não foi possível carregar o banco: '+(err.message||'erro desconhecido');$('authGate').hidden=false}
   finally{activationPromise=null}
  })();
