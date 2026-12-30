@@ -582,7 +582,7 @@ const SUPABASE_URL='https://ewkzgvwetqsqshwdrcjr.supabase.co';
 const SUPABASE_KEY='sb_publishable_nJvnbhHnXuRBufJCrN4OLg_bfyV6Oqd';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const LOCAL_OWNER_KEY='ghostdex-local-owner-v1';
-let currentUser=null,dataReady=false,syncQueue=Promise.resolve(),activeUserId=null,activationPromise=null,authMode='login';
+let currentUser=null,dataReady=false,syncQueue=Promise.resolve(),activeUserId=null,activationPromise=null,authGeneration=0,authMode='login';
 const TYPES=[['normal','Normal','#A8A77A'],['fire','Fogo','#EE8130'],['water','Água','#6390F0'],['electric','Elétrico','#F7D02C'],['grass','Planta','#7AC74C'],['ice','Gelo','#96D9D6'],['fighting','Lutador','#C22E28'],['poison','Veneno','#A33EA1'],['ground','Terra','#E2BF65'],['flying','Voador','#A98FF3'],['psychic','Psíquico','#F95587'],['bug','Inseto','#A6B91A'],['rock','Pedra','#B6A136'],['ghost','Fantasma','#735797'],['dragon','Dragão','#6F35FC'],['dark','Noturno','#705746'],['steel','Aço','#B7B7CE'],['fairy','Fada','#D685AD']];
 const TYPE_PT=Object.fromEntries(TYPES.map(t=>[t[0],t[1]]));
 const FORM_PT={'alola':'Alola','alolan':'Alola','galar':'Galar','galarian':'Galar','hisui':'Hisui','hisuian':'Hisui','paldea':'Paldea','paldean':'Paldea','mega':'Mega','mega-x':'Mega X','mega-y':'Mega Y','primal':'Primitiva','origin':'Origem','altered':'Alterada','therian':'Therian','incarnate':'Forma Encarnada','sunny':'Ensolarado','rainy':'Chuvoso','snowy':'Nevoso','overcast':'Encoberto','sunshine':'Sol','plant':'Planta','sandy':'Areia','trash':'Lixo','wash':'Lavagem','heat':'Calor','frost':'Geada','fan':'Ventilador','mow':'Corte','sky':'Céu','land':'Solo','sea':'Mar','small':'Pequeno','average':'Médio','large':'Grande','super':'Gigante','busted':'Desmascarado','disguised':'Disfarçado','roaming':'Andarilha','chest':'Baú','blade':'Lâmina','shield':'Escudo','school':'Cardume','solo':'Solitário','dusk':'Crepúsculo','dawn':'Alvorecer','midday':'Diurno','midnight':'Noturno','amped':'Forma Aguda','low-key':'Forma Grave','hangry':'Faminto','full-belly':'Barriga Cheia','gulping':'Engolidor','gorging':'Engolidor Voraz','crowned-sword':'Espada Coroada','crowned-shield':'Escudo Coroado','eternamax':'Eternamax','complete':'Completa','10':'10%','50':'50%','white-striped':'Listrado Branco','blue-striped':'Listrado Azul','red-striped':'Listrado Vermelho','authentic':'Autêntica','phony':'Falsificada','artisan':'Artesanal','masterpiece':'Magistral','unremarkable':'Simples','three-segment':'Três Segmentos','two-segment':'Dois Segmentos','family-of-three':'Família de Três','family-of-four':'Família de Quatro','combat':'Combate','blaze':'Chama','aqua':'Água','pom-pom':'Pom-Pom','pau':'Pa’u','sensu':'Sensu','ash':'Cinzas','flying':'Voadora','noice':'Noice','hero':'Herói','zero':'Zero','terastal':'Terastal','stellar':'Estelar'};
@@ -623,13 +623,15 @@ async function persistCloudSnapshot(uid,snapshot){
  await deleteMissing('pokemon_marks','pokemon_key',marks.map(x=>x.pokemon_key));
  await deleteMissing('albums','id',albums.map(x=>x.id));
 }
-async function loadCloudCollection(user){
+async function loadCloudCollection(user,isCurrent=()=>true){
  const [marksRes,albumsRes,cardsRes]=await Promise.all([
   supabaseClient.from('pokemon_marks').select('pokemon_key').eq('user_id',user.id),
   supabaseClient.from('albums').select('*').eq('user_id',user.id),
   supabaseClient.from('album_cards').select('*').eq('user_id',user.id)
  ]);
  for(const r of [marksRes,albumsRes,cardsRes])if(r.error)throw r.error;
+ // Uma consulta de uma sessão antiga nunca pode substituir a coleção da sessão atual.
+ if(!isCurrent())return false;
  const hasRemote=marksRes.data.length+albumsRes.data.length+cardsRes.data.length>0;
  if(hasRemote){
   manualOwned=new Set(marksRes.data.map(x=>x.pokemon_key).filter(k=>!String(k).startsWith('!unowned:')));manualUnowned=new Set(marksRes.data.map(x=>x.pokemon_key).filter(k=>String(k).startsWith('!unowned:')).map(k=>String(k).slice(9)));
@@ -640,17 +642,26 @@ async function loadCloudCollection(user){
   manualOwned=new Set();manualUnowned=new Set();albumCollections=[];albumCards=[];
  }
  localStorage.setItem(LOCAL_OWNER_KEY,user.id);persistLocal();
+ return true;
 }
 async function activateUser(user){
+ if(!user?.id)return;
  if(activeUserId===user.id&&dataReady)return;
  if(activeUserId===user.id&&activationPromise)return activationPromise;
+ const generation=++authGeneration;
  activeUserId=user.id;currentUser=user;dataReady=false;$('saveStatus').textContent='☁ Carregando sua coleção...';
- activationPromise=(async()=>{
-  try{await loadCloudCollection(user);dataReady=true;$('signOutBtn').hidden=false;$('signOutBtn').focus();$('authGate').hidden=true;$('saveStatus').textContent='☁ Coleção sincronizada';refreshCollectionControls();renderAlbum();render();updateStats()}
-  catch(err){console.error(err);currentUser=null;activeUserId=null;$('authError').textContent='Não foi possível carregar o banco: '+(err.message||'erro desconhecido');$('authGate').hidden=false}
-  finally{activationPromise=null}
+ const task=(async()=>{
+  try{
+   const loaded=await loadCloudCollection(user,()=>authGeneration===generation&&currentUser?.id===user.id);
+   if(!loaded||authGeneration!==generation||currentUser?.id!==user.id)return;
+   dataReady=true;$('signOutBtn').hidden=false;$('signOutBtn').focus();$('authGate').hidden=true;$('saveStatus').textContent='☁ Coleção sincronizada';refreshCollectionControls();renderAlbum();render();updateStats();
+  }catch(err){
+   if(authGeneration!==generation||currentUser?.id!==user.id)return;
+   console.error(err);currentUser=null;activeUserId=null;dataReady=false;$('authError').textContent='Não foi possível carregar o banco: '+(err.message||'erro desconhecido');$('authGate').hidden=false;
+  }finally{if(authGeneration===generation)activationPromise=null}
  })();
- return activationPromise;
+ activationPromise=task;
+ return task;
 }
 function setAuthMode(mode){
  authMode=mode;
@@ -709,7 +720,7 @@ async function initAuth(){
    isPasswordRecovery=true;
    setTimeout(()=>{setAuthMode('recovery');$('authGate').hidden=false;$('authEmail').value=session?.user?.email||'';$('authPassword').value='';$('authPassword').focus()},0);
   }else if(session?.user&&!isPasswordRecovery){setTimeout(()=>activateUser(session.user),0)}
-  else if(event==='SIGNED_OUT'){currentUser=null;activeUserId=null;dataReady=false;$('authGate').hidden=false;$('signOutBtn').hidden=true;$('saveStatus').textContent='Entre para sincronizar sua coleção'}
+  else if(event==='SIGNED_OUT'){authGeneration++;currentUser=null;activeUserId=null;activationPromise=null;dataReady=false;$('authGate').hidden=false;$('signOutBtn').hidden=true;$('saveStatus').textContent='Entre para sincronizar sua coleção'}
  });
  const {data,error}=await supabaseClient.auth.getSession();
  if(error){$('authError').textContent=error.message;return}
