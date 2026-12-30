@@ -205,7 +205,7 @@ async function activateUser(user){
  if(activeUserId===user.id&&activationPromise)return activationPromise;
  activeUserId=user.id;currentUser=user;dataReady=false;$('saveStatus').textContent='☁ Carregando sua coleção...';
  activationPromise=(async()=>{
-  try{await loadCloudCollection(user);dataReady=true;if(document.activeElement&&$('authGate').contains(document.activeElement))document.activeElement.blur();$('authGate').hidden=true;$('signOutBtn').hidden=false;$('saveStatus').textContent='☁ Coleção sincronizada';refreshCollectionControls();renderAlbum();render();updateStats()}
+  try{await loadCloudCollection(user);dataReady=true;$('signOutBtn').hidden=false;$('signOutBtn').focus();$('authGate').hidden=true;$('saveStatus').textContent='☁ Coleção sincronizada';refreshCollectionControls();renderAlbum();render();updateStats()}
   catch(err){console.error(err);currentUser=null;activeUserId=null;$('authError').textContent='Não foi possível carregar o banco: '+(err.message||'erro desconhecido');$('authGate').hidden=false}
   finally{activationPromise=null}
  })();
