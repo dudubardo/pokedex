@@ -261,10 +261,8 @@ button:focus-visible,[role="button"]:focus-visible{
 
 /* Home — resumo compacto alinhado ao Dark Chrome */
 .home-view{max-width:920px;margin:0 auto;padding:26px 0 52px}
-.home-welcome{display:flex;align-items:center;justify-content:center;gap:22px;max-width:720px;margin:4px auto 25px}
-.home-mascot{width:112px;height:112px;flex:0 0 112px;display:grid;place-items:center;border:1px solid #737b8b;border-radius:26px;background:linear-gradient(145deg,#303341,#191c26);box-shadow:inset 0 1px 0 #ffffff25,0 10px 28px #0005,0 0 22px #b7a0f51a}
-.home-mascot img{width:100px;height:100px;object-fit:contain;filter:drop-shadow(0 5px 9px #0008)}
-.home-intro{text-align:left;margin:0;max-width:520px}
+.home-welcome{display:block;max-width:720px;margin:4px auto 25px;text-align:center}
+.home-intro{text-align:center;margin:0 auto;max-width:620px}
 .home-intro .eyebrow{font-size:10px;letter-spacing:1.8px}
 .home-intro h2{font-size:clamp(25px,4vw,36px);margin:7px 0 8px;line-height:1.12}
 .home-intro p{font-size:14px;line-height:1.6;color:#c0c4d0}
@@ -287,9 +285,7 @@ button:focus-visible,[role="button"]:focus-visible{
 .home-card:hover .home-arrow{transform:translate(2px,-2px);color:#fff}
 @media(max-width:600px){
  .home-view{padding:15px 0 35px}
- .home-welcome{gap:13px;margin:0 auto 19px;justify-content:flex-start}
- .home-mascot{width:78px;height:78px;flex-basis:78px;border-radius:19px}
- .home-mascot img{width:72px;height:72px}
+ .home-welcome{margin:0 auto 19px}
  .home-intro h2{font-size:24px}
  .home-intro p{font-size:12px;line-height:1.45}
  .home-summary{gap:8px;margin-bottom:23px}
@@ -327,7 +323,7 @@ button:focus-visible,[role="button"]:focus-visible{
   <div class="brand"><div class="logo"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt="Mimikyu"></div><div><h1>Ghost Dex</h1><p>Minha coleção Pokémon TCG</p></div></div>
   <div class="account-bar"><div class="save" id="saveStatus">● Conectando à sua coleção...</div><button id="signOutBtn" type="button" hidden>Sair da conta</button></div>
 </header>
-<section id="homeView" class="app-view active home-view"><div class="home-welcome"><div class="home-mascot"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt="Mimikyu"></div><div class="home-intro"><div class="eyebrow">SEU UNIVERSO POKÉMON</div><h2>Bem-vindo ao Ghost Dex.</h2><p>Seu espaço para acompanhar Pokémon e organizar sua coleção de cartas.</p></div></div><div class="home-summary" aria-label="Resumo da coleção"><div class="home-summary-item"><span class="home-summary-symbol" aria-hidden="true">✦</span><div><strong id="homeOwnedCount">0</strong><span>Pokémon registrados</span></div></div><div class="home-summary-item"><span class="home-summary-symbol album" aria-hidden="true">▤</span><div><strong id="homeCardCount">0</strong><span>Cartas adquiridas</span></div></div></div><div class="home-section-label">EXPLORE SUA COLEÇÃO</div><div class="home-choices"><button class="home-card" type="button" data-view="dexView"><span class="home-icon"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt=""></span><span class="home-card-copy"><strong>Pokédex</strong><span>Explore Pokémon, formas e suas conquistas.</span></span><span class="home-arrow" aria-hidden="true">↗</span></button><button class="home-card" type="button" data-view="albumView"><span class="home-icon album-home-icon" aria-hidden="true">▤</span><span class="home-card-copy"><strong>Álbum de cartas</strong><span>Veja e organize as cartas que você guardou.</span></span><span class="home-arrow" aria-hidden="true">↗</span></button></div></section>
+<section id="homeView" class="app-view active home-view"><div class="home-welcome"><div class="home-intro"><div class="eyebrow">SEU UNIVERSO POKÉMON</div><h2>Bem-vindo ao Ghost Dex.</h2><p>Seu espaço para acompanhar Pokémon e organizar sua coleção de cartas.</p></div></div><div class="home-summary" aria-label="Resumo da coleção"><div class="home-summary-item"><span class="home-summary-symbol" aria-hidden="true">✦</span><div><strong id="homeOwnedCount">0</strong><span>Pokémon registrados</span></div></div><div class="home-summary-item"><span class="home-summary-symbol album" aria-hidden="true">▤</span><div><strong id="homeCardCount">0</strong><span>Cartas adquiridas</span></div></div></div><div class="home-section-label">EXPLORE SUA COLEÇÃO</div><div class="home-choices"><button class="home-card" type="button" data-view="dexView"><span class="home-icon"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt=""></span><span class="home-card-copy"><strong>Pokédex</strong><span>Explore Pokémon, formas e suas conquistas.</span></span><span class="home-arrow" aria-hidden="true">↗</span></button><button class="home-card" type="button" data-view="albumView"><span class="home-icon album-home-icon" aria-hidden="true">▤</span><span class="home-card-copy"><strong>Álbum de cartas</strong><span>Veja e organize as cartas que você guardou.</span></span><span class="home-arrow" aria-hidden="true">↗</span></button></div></section>
 <nav class="main-nav home-hidden" id="mainNav" aria-label="Menu principal">
   <button class="nav-btn" data-view="homeView">⌂ Início</button>
   <button class="nav-btn active" data-view="dexView"><img class="nav-mimikyu" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt=""> Pokédex</button>
