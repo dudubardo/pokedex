@@ -655,7 +655,7 @@ async function activateUser(user){
   try{
    const loaded=await loadCloudCollection(user,()=>authGeneration===generation&&currentUser?.id===user.id);
    if(!loaded||authGeneration!==generation||currentUser?.id!==user.id)return;
-   dataReady=true;$('signOutBtn').hidden=false;$('signOutBtn').focus();$('authGate').hidden=true;$('saveStatus').textContent='☁ Coleção sincronizada';refreshCollectionControls();renderAlbum();render();updateStats();
+   dataReady=true;$('signOutBtn').hidden=false;$('signOutBtn').focus();$('authGate').hidden=true;$('saveStatus').textContent='☁ Coleção sincronizada';refreshCollectionControls();try{const savedAlbum=localStorage.getItem('ghostdex_last_album_'+user.id);if(savedAlbum==='all'||albumCollections.some(a=>a.id===savedAlbum))selectedAlbumId=savedAlbum||'all'}catch(e){selectedAlbumId='all'}renderAlbum();render();updateStats();let savedView='homeView';try{savedView=localStorage.getItem('ghostdex_last_view_'+user.id)||'homeView'}catch(e){}if(!['homeView','dexView','albumView'].includes(savedView))savedView='homeView';switchView(savedView);
   }catch(err){
    if(authGeneration!==generation||currentUser?.id!==user.id)return;
    console.error(err);currentUser=null;activeUserId=null;dataReady=false;$('authError').textContent='Não foi possível carregar o banco: '+(err.message||'erro desconhecido');$('authGate').hidden=false;
@@ -810,7 +810,7 @@ async function loadCatalog(){
  }catch(err){$('notice').innerHTML=`Não foi possível carregar a PokéAPI agora. Confira sua conexão e recarregue a página.<br><small>${escapeHTML(err.message)}</small>`;grid.innerHTML='<div class="empty">A Pokédex precisa de conexão com a internet para carregar o catálogo completo.</div>'}
 }
 function finishLoad(message=''){$('notice').textContent=message||'';$('notice').hidden=!message;makeTypeButtons();render()}
-function switchView(viewId){document.querySelectorAll('.app-view').forEach(v=>v.classList.toggle('active',v.id===viewId));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===viewId));$('mainNav').classList.toggle('home-hidden',viewId==='homeView');if(viewId==='albumView')renderAlbum();window.scrollTo({top:0,behavior:'smooth'})}
+function switchView(viewId){document.querySelectorAll('.app-view').forEach(v=>v.classList.toggle('active',v.id===viewId));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===viewId));$('mainNav').classList.toggle('home-hidden',viewId==='homeView');if(currentUser?.id){try{localStorage.setItem('ghostdex_last_view_'+currentUser.id,viewId)}catch(e){}}if(viewId==='albumView')renderAlbum();window.scrollTo({top:0,behavior:'smooth'})}
 function langName(code){return ({en:'Inglês',fr:'Francês',es:'Espanhol','es-mx':'Espanhol (América Latina)',it:'Italiano',pt:'Português', 'pt-br':'Português (Brasil)',de:'Alemão',ja:'Japonês',ko:'Coreano','zh-cn':'Chinês simplificado','zh-tw':'Chinês tradicional',id:'Indonésio',th:'Tailandês'})[code]||code}
 function fallbackCardBase(card,lang=card.language||currentLanguage){
  const set=card.set||{},setId=set.id||card.id?.slice(0,card.id.lastIndexOf('-')),rawLocal=card.localId||card.id?.slice(card.id.lastIndexOf('-')+1);
@@ -1000,7 +1000,7 @@ function renderAlbum(){
  const collectionCards=albumCollections.map(a=>{const cards=albumCards.filter(c=>c.collectionId===a.id),previews=cards.slice(0,3).map(c=>c.image?c.image+'/low.webp':'').filter(Boolean);return {album:a,cards,previews}});
  $('albumCollectionCount').textContent=albumCollections.length+' coleç'+(albumCollections.length===1?'ão':'ões');
  $('albumCollectionsGrid').innerHTML=collectionCards.length?collectionCards.map(({album,cards,previews})=>'<button type="button" class="album-folder '+(collection===album.id?'selected':'')+'" data-open-collection="'+escapeHTML(album.id)+'"><span class="album-folder-art">'+(previews.length?previews.map((src,i)=>'<img style="--preview-index:'+i+'" src="'+escapeHTML(src)+'" alt="" loading="lazy">').join(''):'<span class="album-folder-empty">✧</span>')+'</span><span class="album-folder-copy"><strong>'+escapeHTML(album.name)+'</strong><small>'+cards.length+' '+(cards.length===1?'carta':'cartas')+'</small></span><span class="album-folder-arrow">›</span></button>').join(''):'<div class="album-collections-empty">Você ainda não criou nenhum álbum. Use “Criar coleção” para começar!</div>';
- $('albumCollectionsGrid').querySelectorAll('[data-open-collection]').forEach(b=>b.addEventListener('click',()=>{selectedAlbumId=collection===b.dataset.openCollection?'all':b.dataset.openCollection;renderAlbum()}));
+ $('albumCollectionsGrid').querySelectorAll('[data-open-collection]').forEach(b=>b.addEventListener('click',()=>{selectedAlbumId=collection===b.dataset.openCollection?'all':b.dataset.openCollection;if(currentUser?.id){try{localStorage.setItem('ghostdex_last_album_'+currentUser.id,selectedAlbumId)}catch(e){}}renderAlbum()}));
  const activeAlbum=albumCollections.find(a=>a.id===collection);
  $('albumCardsTitle').textContent=activeAlbum?activeAlbum.name:'Todas as cartas';$('deleteAlbumBtn').hidden=!activeAlbum;
  $('albumQuickSearch')?.classList.toggle('hidden',!activeAlbum);
