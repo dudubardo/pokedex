@@ -848,13 +848,18 @@ async function renderModalCards(p){
  if(!currentCards.length){holder.innerHTML='<div class="empty">Nenhuma carta encontrada para esta espécie nos idiomas consultados. A cobertura da TCGdex pode variar por coleção e idioma.</div>';return}
  const query=$('cardSearch')?.value.trim().toLocaleLowerCase('pt-BR')||'';
  const normalizeCardNumber=value=>String(value||'').toLocaleLowerCase('pt-BR').replace(/^0+(?=\d)/,'').replace(/\s/g,'');
- const numberQuery=query.match(/^0*([0-9]+)(?:\s*\/\s*[0-9]+)?$/);
+ const numberQuery=query.match(/^0*([0-9]+)(?:\s*\/\s*0*([0-9]+))?$/);
  const filteredCards=currentCards.filter(c=>{
   if(!query)return true;
   const number=String(c.localId||c.id.slice(c.id.lastIndexOf('-')+1));
+  const total=c.set?.cardCount?.official||c.set?.cardCount?.total||'';
   const searchable=[c.name,c.id,c.localId,c.set?.name,c.set?.id,c.rarity,...(c.types||[])].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR');
-  const matchesNumber=numberQuery&&normalizeCardNumber(number)===normalizeCardNumber(numberQuery[1]);
-  return searchable.includes(query)||!!matchesNumber;
+  if(numberQuery){
+   const sameNumber=normalizeCardNumber(number)===normalizeCardNumber(numberQuery[1]);
+   const sameTotal=!numberQuery[2]||normalizeCardNumber(total)===normalizeCardNumber(numberQuery[2]);
+   return sameNumber&&sameTotal;
+  }
+  return searchable.includes(query);
  });
  $('cardSearchCount').textContent=query?filteredCards.length+' resultado(s)':currentCards.length+' cartas';
  if(!filteredCards.length){holder.innerHTML='<div class="empty">Nenhuma carta corresponde à sua busca. Tente outro nome, coleção ou número.</div>';return}
