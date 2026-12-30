@@ -142,7 +142,7 @@ const SUPABASE_URL='https://ewkzgvwetqsqshwdrcjr.supabase.co';
 const SUPABASE_KEY='sb_publishable_nJvnbhHnXuRBufJCrN4OLg_bfyV6Oqd';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const LOCAL_OWNER_KEY='ghostdex-local-owner-v1';
-let currentUser=null,dataReady=false,syncQueue=Promise.resolve(),activeUserId=null,authMode='login';
+let currentUser=null,dataReady=false,syncQueue=Promise.resolve(),activeUserId=null,activationPromise=null,authMode='login';
 const TYPES=[['normal','Normal','#A8A77A'],['fire','Fogo','#EE8130'],['water','Água','#6390F0'],['electric','Elétrico','#F7D02C'],['grass','Planta','#7AC74C'],['ice','Gelo','#96D9D6'],['fighting','Lutador','#C22E28'],['poison','Veneno','#A33EA1'],['ground','Terra','#E2BF65'],['flying','Voador','#A98FF3'],['psychic','Psíquico','#F95587'],['bug','Inseto','#A6B91A'],['rock','Pedra','#B6A136'],['ghost','Fantasma','#735797'],['dragon','Dragão','#6F35FC'],['dark','Noturno','#705746'],['steel','Aço','#B7B7CE'],['fairy','Fada','#D685AD']];
 const TYPE_PT=Object.fromEntries(TYPES.map(t=>[t[0],t[1]]));
 const FORM_PT={'alola':'Alola','alolan':'Alola','galar':'Galar','galarian':'Galar','hisui':'Hisui','hisuian':'Hisui','paldea':'Paldea','paldean':'Paldea','mega':'Mega','mega-x':'Mega X','mega-y':'Mega Y','primal':'Primitiva','origin':'Origem','altered':'Alterada','therian':'Therian','incarnate':'Forma Encarnada','sunny':'Ensolarado','rainy':'Chuvoso','snowy':'Nevoso','overcast':'Encoberto','sunshine':'Sol','plant':'Planta','sandy':'Areia','trash':'Lixo','wash':'Lavagem','heat':'Calor','frost':'Geada','fan':'Ventilador','mow':'Corte','sky':'Céu','land':'Solo','sea':'Mar','small':'Pequeno','average':'Médio','large':'Grande','super':'Gigante','busted':'Desmascarado','disguised':'Disfarçado','roaming':'Andarilha','chest':'Baú','blade':'Lâmina','shield':'Escudo','school':'Cardume','solo':'Solitário','dusk':'Crepúsculo','dawn':'Alvorecer','midday':'Diurno','midnight':'Noturno','amped':'Forma Aguda','low-key':'Forma Grave','hangry':'Faminto','full-belly':'Barriga Cheia','gulping':'Engolidor','gorging':'Engolidor Voraz','crowned-sword':'Espada Coroada','crowned-shield':'Escudo Coroado','eternamax':'Eternamax','complete':'Completa','10':'10%','50':'50%','white-striped':'Listrado Branco','blue-striped':'Listrado Azul','red-striped':'Listrado Vermelho','authentic':'Autêntica','phony':'Falsificada','artisan':'Artesanal','masterpiece':'Magistral','unremarkable':'Simples','three-segment':'Três Segmentos','two-segment':'Dois Segmentos','family-of-three':'Família de Três','family-of-four':'Família de Quatro','combat':'Combate','blaze':'Chama','aqua':'Água','pom-pom':'Pom-Pom','pau':'Pa’u','sensu':'Sensu','ash':'Cinzas','flying':'Voadora','noice':'Noice','hero':'Herói','zero':'Zero','terastal':'Terastal','stellar':'Estelar'};
@@ -166,12 +166,21 @@ function queueCloudSave(){
  syncQueue=syncQueue.then(()=>persistCloudSnapshot(uid,snapshot)).then(()=>{if(currentUser?.id===uid)$('saveStatus').textContent='☁ Coleção sincronizada'}).catch(err=>{console.error('Falha ao sincronizar coleção:',err);if(currentUser?.id===uid)$('saveStatus').textContent='⚠ Erro ao sincronizar — tente novamente'});
 }
 async function persistCloudSnapshot(uid,snapshot){
- const delCards=await supabaseClient.from('album_cards').delete().eq('user_id',uid);if(delCards.error)throw delCards.error;
- const delAlbums=await supabaseClient.from('albums').delete().eq('user_id',uid);if(delAlbums.error)throw delAlbums.error;
- const delMarks=await supabaseClient.from('pokemon_marks').delete().eq('user_id',uid);if(delMarks.error)throw delMarks.error;
- if(snapshot.albums.length){const rows=snapshot.albums.map(a=>({user_id:uid,id:a.id,name:a.name,created_at:a.createdAt||Date.now()}));const r=await supabaseClient.from('albums').insert(rows);if(r.error)throw r.error}
- if(snapshot.cards.length){const rows=snapshot.cards.map(c=>({user_id:uid,key:c.key,id:c.id,name:c.name,image:c.image||'',language:c.language||'en',pokemon_key:c.pokemonKey||null,pokemon_name:c.pokemonName||'',dex_id:Number(c.dexId)||null,collection_id:c.collectionId||null,set_id:c.setId||'',local_id:c.localId||'',set_name:c.setName||'',added_at:c.addedAt||Date.now()}));const r=await supabaseClient.from('album_cards').insert(rows);if(r.error)throw r.error}
- if(snapshot.marks.length){const rows=snapshot.marks.map(key=>({user_id:uid,pokemon_key:key}));const r=await supabaseClient.from('pokemon_marks').insert(rows);if(r.error)throw r.error}
+ const albums=snapshot.albums.map(a=>({user_id:uid,id:a.id,name:a.name,created_at:a.createdAt||Date.now()}));
+ const cards=snapshot.cards.map(c=>({user_id:uid,key:c.key,id:c.id,name:c.name,image:c.image||'',language:c.language||'en',pokemon_key:c.pokemonKey||null,pokemon_name:c.pokemonName||'',dex_id:Number(c.dexId)||null,collection_id:c.collectionId||null,set_id:c.setId||'',local_id:c.localId||'',set_name:c.setName||'',added_at:c.addedAt||Date.now()}));
+ const marks=snapshot.marks.map(key=>({user_id:uid,pokemon_key:key}));
+ // Primeiro grava/atualiza os dados atuais; só depois remove o que deixou de existir.
+ for(const [table,rows] of [['albums',albums],['album_cards',cards],['pokemon_marks',marks]]){
+  if(rows.length){const r=await supabaseClient.from(table).upsert(rows);if(r.error)throw r.error}
+ }
+ const deleteMissing=async(table,column,values)=>{
+  let q=supabaseClient.from(table).delete().eq('user_id',uid);
+  if(values.length){const encoded='('+values.map(v=>JSON.stringify(v)).join(',')+')';q=q.not(column,'in',encoded)}
+  const r=await q;if(r.error)throw r.error;
+ };
+ await deleteMissing('album_cards','key',cards.map(x=>x.key));
+ await deleteMissing('pokemon_marks','pokemon_key',marks.map(x=>x.pokemon_key));
+ await deleteMissing('albums','id',albums.map(x=>x.id));
 }
 async function loadCloudCollection(user){
  const [marksRes,albumsRes,cardsRes]=await Promise.all([
@@ -195,9 +204,14 @@ async function loadCloudCollection(user){
 }
 async function activateUser(user){
  if(activeUserId===user.id&&dataReady)return;
+ if(activeUserId===user.id&&activationPromise)return activationPromise;
  activeUserId=user.id;currentUser=user;dataReady=false;$('saveStatus').textContent='☁ Carregando sua coleção...';
- try{await loadCloudCollection(user);dataReady=true;$('authGate').hidden=true;$('signOutBtn').hidden=false;$('saveStatus').textContent='☁ Coleção sincronizada';refreshCollectionControls();renderAlbum();render();updateStats()}
- catch(err){console.error(err);currentUser=null;activeUserId=null;$('authError').textContent='Não foi possível carregar o banco: '+(err.message||'erro desconhecido');$('authGate').hidden=false}
+ activationPromise=(async()=>{
+  try{await loadCloudCollection(user);dataReady=true;$('authGate').hidden=true;$('signOutBtn').hidden=false;$('saveStatus').textContent='☁ Coleção sincronizada';refreshCollectionControls();renderAlbum();render();updateStats()}
+  catch(err){console.error(err);currentUser=null;activeUserId=null;$('authError').textContent='Não foi possível carregar o banco: '+(err.message||'erro desconhecido');$('authGate').hidden=false}
+  finally{activationPromise=null}
+ })();
+ return activationPromise;
 }
 function setAuthMode(mode){authMode=mode;$('authTitle').textContent=mode==='login'?'Entrar na Ghost Dex':'Criar sua conta';$('authDescription').textContent=mode==='login'?'Entre na sua conta para acessar sua coleção em qualquer dispositivo.':'Crie uma conta para guardar sua coleção na nuvem.';$('authSubmit').textContent=mode==='login'?'Entrar':'Criar conta';$('authSwitch').textContent=mode==='login'?'Ainda não tem conta? Criar cadastro':'Já tem conta? Entrar';$('authPassword').autocomplete=mode==='login'?'current-password':'new-password';$('authError').textContent=''}
 async function initAuth(){
