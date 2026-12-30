@@ -317,6 +317,67 @@ button:focus-visible,[role="button"]:focus-visible{
 </style>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style id="pokedex-polish">
+/* Pokédex polish — Dark Chrome */
+#dexView .filters{grid-template-columns:1.5fr 1fr 1fr 1fr}
+#dexView .toolbar-actions{justify-content:space-between;gap:10px}
+#dexView .stats{display:grid;grid-template-columns:repeat(3,minmax(95px,1fr));gap:9px}
+#dexView .stat{min-width:0;padding:11px 13px}
+#dexView .stat strong{font-size:24px}
+#dexView .stat-percent strong{color:#d8c9fa}
+#dexView .progress{margin:16px 0 22px}
+#dexView .card.owned{border-color:#82b99c;box-shadow:inset 0 1px 0 #ffffff20,0 0 0 1px #82b99c22,0 8px 20px #0004}
+#dexView .card.owned::after{content:"✓";position:absolute;top:9px;right:10px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;font-size:12px;font-weight:800;color:#eafff2;background:linear-gradient(145deg,#4c9874,#28543f);border:1px solid #a5d9ba;box-shadow:0 2px 9px #0006}
+#dexView .card.owned .mark{background:linear-gradient(145deg,#326b50,#1e4434);border-color:#85c5a1;color:#e0ffec}
+.pokemon-modal{width:min(100%,900px);padding:26px}
+.modal-heading{display:flex;align-items:center;gap:22px;padding:10px 48px 20px 8px;border-bottom:1px solid #626a7b}
+.modal-heading img{width:170px;height:170px;flex:0 0 170px;object-fit:contain}
+.modal-title-copy{min-width:0}
+.modal-title-copy .dex{color:#c2b7dc;font-size:11px;letter-spacing:1.2px}
+.modal-title-copy h2{margin:5px 0;font-size:clamp(25px,4vw,36px);line-height:1.12}
+.modal-title-copy p{margin:5px 0 10px;color:#c7cbd5;font-size:14px}
+.detail-section{margin:18px 0}
+.detail-section-title{display:flex;align-items:center;gap:9px;margin:0 0 10px;color:#e5e2ef;font-size:13px;font-weight:750;letter-spacing:.5px}
+.detail-section-title span{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 6px;border-radius:20px;background:#3c3d50;color:#e3d8ff;font-size:10px}
+.pokedex-info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.pokedex-stat{padding:10px 12px;border-radius:11px}
+.pokedex-stat span{font-size:9px;letter-spacing:.6px}
+.pokedex-stat strong{font-size:15px}
+.pokedex-description{padding:14px 16px;margin:15px 0;background:linear-gradient(145deg,#252a36,#1b1f29);border:1px solid #596174;border-radius:14px;color:#e3e5ed;font-size:13px;line-height:1.55}
+.pokedex-description strong{font-size:10px;letter-spacing:1px}
+.pokedex-description p{margin:0}
+.ability-label{margin-top:12px;color:#bcb5ce;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.pokedex-abilities{margin-top:6px}
+.pokedex-abilities span{padding:5px 10px;border-radius:20px;font-size:11px}
+.variant-section{margin:16px 0 18px;padding:13px 14px;border:1px solid #555e70;border-radius:13px;background:linear-gradient(145deg,#242936,#1a1e28)}
+.variant-list{display:flex;flex-wrap:wrap;gap:7px}
+.variant-chip{border:1px solid #626b7e;border-radius:22px;padding:7px 11px;background:#202430;color:#d8dbe4;font:inherit;font-size:11px;cursor:pointer;transition:.16s}
+.variant-chip:hover{border-color:#c6cddd;background:#33394a}
+.variant-chip.active{border-color:#c5b9e4;background:linear-gradient(145deg,#625a78,#3a3b50);color:white;box-shadow:inset 0 1px 0 #ffffff30,0 0 12px #b7a0f522}
+.base-stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;padding:14px 16px;border:1px solid #555e70;border-radius:13px;background:linear-gradient(145deg,#222631,#191d26)}
+.base-stat-label{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;color:#c7cad4;font-size:11px}
+.base-stat-label strong{color:#f3f0fa;font-size:12px}
+.base-stat-track{height:6px;border-radius:10px;background:#343846;overflow:hidden}
+.base-stat-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#8070b4,#c8c2dc 65%,#8fc7ad)}
+.modal-counts{margin:16px 0}
+@media(max-width:760px){
+ #dexView .filters{grid-template-columns:1fr 1fr}
+ #dexView .field:first-child{grid-column:1/-1}
+ #dexView .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #dexView .stat{padding:9px 8px}
+ #dexView .stat strong{font-size:21px}
+ .pokemon-modal{width:98vw;max-height:96vh;padding:17px}
+ .modal-heading{gap:12px;padding:8px 36px 15px 0}
+ .modal-heading img{width:112px;height:112px;flex-basis:112px}
+ .pokedex-info{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ .base-stats-grid{grid-template-columns:1fr;gap:9px}
+ #dexView .stats{gap:6px}
+ #dexView .stat span{font-size:9px}
+ #dexView .toolbar-actions{justify-content:space-between}
+}
+</style>
 </head>
 <body>
 <div class="auth-gate" id="authGate">
@@ -647,7 +708,26 @@ const ABILITY_PT={'levitate':'Levitação','cursed-body':'Corpo Amaldiçoado','c
 function flavorText(species){const entry=species?.flavor_text_entries?.find(x=>x.language?.name==='pt-br')||species?.flavor_text_entries?.find(x=>x.language?.name==='pt');return entry?.flavor_text?.replace(/[\n\f]/g,' ').replace(/\s+/g,' ')||''}
 function openZoom(src,caption){if(!src)return;const image=$('zoomImage');const candidates=[src,src.replace(/\.webp$/i,'.png'),src.replace(/\/(high|low)\.(webp|png)$/i,'')].filter((x,i,a)=>x&&a.indexOf(x)===i);let index=0;image.onerror=()=>{index++;if(index<candidates.length)image.src=candidates[index];else{image.onerror=null;image.alt='Imagem da carta indisponível'}};image.src=candidates[0];$('zoomCaption').textContent=caption||'';$('cardZoom').classList.add('open');$('cardZoom').setAttribute('aria-hidden','false')}
 function closeZoom(){$('cardZoom').classList.remove('open');$('cardZoom').setAttribute('aria-hidden','true');$('zoomImage').src=''}
-async function openPokemon(p){currentPokemon=p;currentLanguage='all';$('pokemonModal').classList.add('open');$('pokemonModal').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';$('modalContent').innerHTML='<div class="loading"><span class="spinner"></span>Carregando ficha da Pokédex...</div>';const detail=await getDetail(p),species=await fetchSpeciesInfo(detail);const speciesId=p.dexId||p.id,art=(showShiny?(p.formShinySprite||p.femaleShinySprite||p.formSprite||p.femaleSprite):(p.formSprite||p.femaleSprite))||detail?.sprites?.other?.['official-artwork']?.front_default||fallbackImage(p.id),height=detail?.height!=null?(detail.height/10).toFixed(1).replace('.',',')+' m':'—',weight=detail?.weight!=null?(detail.weight/10).toFixed(1).replace('.',',')+' kg':'—',abilities=await Promise.all((detail?.abilities||[]).map(a=>localizedAbility(a.ability))),stats=(detail?.stats||[]).map(x=>({name:({hp:'HP',attack:'Ataque',defense:'Defesa','special-attack':'Atq. especial','special-defense':'Def. especial',speed:'Velocidade'})[x.stat?.name]||x.stat?.name,value:x.base_stat}));const genus=species?.genera?.find(x=>x.language?.name==='pt-br')?.genus||species?.genera?.find(x=>x.language?.name==='pt')?.genus||species?.genera?.find(x=>x.language?.name==='en')?.genus||species?.genera?.[0]?.genus||'—';$('modalContent').innerHTML=`<div class="modal-heading"><img src="${escapeHTML(art)}" alt="${escapeHTML(p.nameDisplay)}"><div><div class="dex">Nº ${String(speciesId).padStart(4,'0')} • G${generationFromId(speciesId)}</div><h2 id="modalTitle">${escapeHTML(p.nameDisplay)}</h2><p>${escapeHTML(p.formDisplay)} · ${p.types.map(t=>TYPE_PT[t]||t).join(' / ')}</p><span class="manual-badge" id="modalOwnedBadge">${isOwned(p)?'✓ Pokémon adquirido':'Ainda não adquirido'}</span></div></div><div class="pokedex-info"><div class="pokedex-stat"><span>Categoria</span><strong>${escapeHTML(genus.replace('Pokémon','').trim()||'Pokémon')}</strong></div><div class="pokedex-stat"><span>Altura</span><strong>${height}</strong></div><div class="pokedex-stat"><span>Peso</span><strong>${weight}</strong></div><div class="pokedex-stat"><span>Experiência base</span><strong>${detail?.base_experience??'—'}</strong></div></div><div class="pokedex-description"><strong>Dados da Pokédex</strong>${flavorText(species)?`<p>${escapeHTML(flavorText(species))}</p>`:'' }<div class="pokedex-abilities">${abilities.map(a=>`<span>${escapeHTML(a)}</span>`).join('')||'<span>Habilidades indisponíveis</span>'}</div></div><div class="pokedex-info">${stats.map(x=>`<div class="pokedex-stat"><span>${escapeHTML(x.name)}</span><strong>${x.value}</strong></div>`).join('')}</div><div class="modal-counts"><div class="modal-count"><strong id="modalCardCount">${countCards(p.key)}</strong> cartas nos seus álbuns</div><div class="modal-count"><strong id="modalFoundCount">—</strong> cartas encontradas</div></div><div class="modal-actions"><button class="modal-action ${isOwned(p)?'owned-action':''}" id="modalManualToggle">${manualOwned.has(p.key)?'✓ Marcado manualmente':'＋ Marcar Pokémon como adquirido'}</button></div><div class="cards-head"><h3>Cartas Pokémon TCG</h3><select id="cardLanguage"><option value="all">Todos os idiomas</option><option value="en">Inglês</option><option value="fr">Francês</option><option value="es">Espanhol</option><option value="es-mx">Espanhol (América Latina)</option><option value="it">Italiano</option><option value="pt">Português</option><option value="pt-br">Português (Brasil)</option><option value="de">Alemão</option><option value="ja">Japonês</option><option value="ko">Coreano</option><option value="zh-cn">Chinês simplificado</option><option value="zh-tw">Chinês tradicional</option><option value="id">Indonésio</option><option value="th">Tailandês</option></select></div><p class="api-note">As cartas são consultadas na TCGdex. A disponibilidade varia por idioma e pela cobertura do catálogo.</p><div id="tcgCards"><div class="loading"><span class="spinner"></span>Buscando cartas...</div></div>`;$('modalManualToggle').addEventListener('click',()=>{if(manualOwned.has(p.key))manualOwned.delete(p.key);else manualOwned.add(p.key);save();$('modalManualToggle').classList.toggle('owned-action',manualOwned.has(p.key));$('modalManualToggle').textContent=manualOwned.has(p.key)?'✓ Marcado manualmente':'＋ Marcar Pokémon como adquirido';$('modalOwnedBadge').textContent=isOwned(p)?'✓ Pokémon adquirido':'Ainda não adquirido';render();updateStats()});$('cardLanguage').addEventListener('change',e=>{currentLanguage=e.target.value;loadModalCards(p)});loadModalCards(p)}
+async function openPokemon(p){
+  currentPokemon=p;currentLanguage='all';
+  $('pokemonModal').classList.add('open');$('pokemonModal').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+  $('modalContent').innerHTML='<div class="loading"><span class="spinner"></span>Carregando ficha da Pokédex...</div>';
+  const detail=await getDetail(p),species=await fetchSpeciesInfo(detail),speciesId=p.dexId||p.id;
+  const art=(showShiny?(p.formShinySprite||p.femaleShinySprite||p.formSprite||p.femaleSprite):(p.formSprite||p.femaleSprite))||detail?.sprites?.other?.['official-artwork']?.front_default||fallbackImage(p.id);
+  const height=detail?.height!=null?(detail.height/10).toFixed(1).replace('.',',')+' m':'—',weight=detail?.weight!=null?(detail.weight/10).toFixed(1).replace('.',',')+' kg':'—';
+  const abilities=await Promise.all((detail?.abilities||[]).map(a=>localizedAbility(a.ability)));
+  const stats=(detail?.stats||[]).map(x=>({name:({hp:'HP',attack:'Ataque',defense:'Defesa','special-attack':'Atq. especial','special-defense':'Def. especial',speed:'Velocidade'})[x.stat?.name]||x.stat?.name,value:x.base_stat}));
+  const genus=species?.genera?.find(x=>x.language?.name==='pt-br')?.genus||species?.genera?.find(x=>x.language?.name==='pt')?.genus||species?.genera?.find(x=>x.language?.name==='en')?.genus||species?.genera?.[0]?.genus||'—';
+  const variants=catalog.filter(x=>(x.dexId||x.id)===speciesId).sort((a,b)=>{const rank=x=>!x.isVariant?0:(x.variantKind==='gender'?1:2);return rank(a)-rank(b)||(a.formOrder||0)-(b.formOrder||0)||a.name.localeCompare(b.name)});
+  if(!variants.some(x=>x.name===p.name))variants.unshift(p);
+  const variantMarkup=variants.length>1?'<section class="variant-section"><div class="detail-section-title">Formas e variantes <span>'+variants.length+'</span></div><div class="variant-list">'+variants.map(v=>'<button type="button" class="variant-chip '+(v.name===p.name?'active':'')+'" data-variant-name="'+escapeHTML(v.name)+'">'+escapeHTML(v.isVariant?v.formDisplay:'Forma padrão')+'</button>').join('')+'</div></section>':'';
+  const statMarkup=stats.map(x=>'<div class="base-stat"><div class="base-stat-label"><span>'+escapeHTML(x.name)+'</span><strong>'+x.value+'</strong></div><div class="base-stat-track"><i style="width:'+Math.min(100,Math.round(x.value/255*100))+'%"></i></div></div>').join('');
+  $('modalContent').innerHTML=`<div class="modal-heading"><img src="${escapeHTML(art)}" alt="${escapeHTML(p.nameDisplay)}"><div class="modal-title-copy"><div class="dex">Nº ${String(speciesId).padStart(4,'0')} • G${generationFromId(speciesId)}</div><h2 id="modalTitle">${escapeHTML(p.nameDisplay)}</h2><p>${escapeHTML(p.formDisplay)} · ${p.types.map(t=>TYPE_PT[t]||t).join(' / ')}</p><span class="manual-badge" id="modalOwnedBadge">${isOwned(p)?'✓ Pokémon adquirido':'Ainda não adquirido'}</span></div></div>${variantMarkup}<section class="detail-section"><div class="detail-section-title">Informações gerais</div><div class="pokedex-info"><div class="pokedex-stat"><span>Categoria</span><strong>${escapeHTML(genus.replace('Pokémon','').trim()||'Pokémon')}</strong></div><div class="pokedex-stat"><span>Altura</span><strong>${height}</strong></div><div class="pokedex-stat"><span>Peso</span><strong>${weight}</strong></div><div class="pokedex-stat"><span>Experiência base</span><strong>${detail?.base_experience??'—'}</strong></div></div></section><section class="pokedex-description"><strong>Dados da Pokédex</strong>${flavorText(species)?'<p>'+escapeHTML(flavorText(species))+'</p>':'<p>Não há uma descrição disponível para esta entrada.</p>'}<div class="ability-label">Habilidades</div><div class="pokedex-abilities">${abilities.map(a=>'<span>'+escapeHTML(a)+'</span>').join('')||'<span>Indisponíveis</span>'}</div></section><section class="detail-section"><div class="detail-section-title">Atributos base</div><div class="base-stats-grid">${statMarkup}</div></section><div class="modal-counts"><div class="modal-count"><strong id="modalCardCount">${countCards(p.key)}</strong> cartas nos seus álbuns</div><div class="modal-count"><strong id="modalFoundCount">—</strong> cartas encontradas</div></div><div class="modal-actions"><button class="modal-action ${isOwned(p)?'owned-action':''}" id="modalManualToggle">${manualOwned.has(p.key)?'✓ Marcado manualmente':'＋ Marcar Pokémon como adquirido'}</button></div><div class="cards-head"><h3>Cartas Pokémon TCG</h3><select id="cardLanguage"><option value="all">Todos os idiomas</option><option value="en">Inglês</option><option value="fr">Francês</option><option value="es">Espanhol</option><option value="es-mx">Espanhol (América Latina)</option><option value="it">Italiano</option><option value="pt">Português</option><option value="pt-br">Português (Brasil)</option><option value="de">Alemão</option><option value="ja">Japonês</option><option value="ko">Coreano</option><option value="zh-cn">Chinês simplificado</option><option value="zh-tw">Chinês tradicional</option><option value="id">Indonésio</option><option value="th">Tailandês</option></select></div><p class="api-note">As cartas são consultadas na TCGdex. A disponibilidade varia por idioma e pela cobertura do catálogo.</p><div id="tcgCards"><div class="loading"><span class="spinner"></span>Buscando cartas...</div></div>`;
+  $('modalContent').querySelectorAll('[data-variant-name]').forEach(button=>button.addEventListener('click',()=>{const next=variants.find(x=>x.name===button.dataset.variantName);if(next&&next.name!==p.name)openPokemon(next)}));
+  $('modalManualToggle').addEventListener('click',()=>{if(manualOwned.has(p.key))manualOwned.delete(p.key);else manualOwned.add(p.key);save();$('modalManualToggle').classList.toggle('owned-action',manualOwned.has(p.key));$('modalManualToggle').textContent=manualOwned.has(p.key)?'✓ Marcado manualmente':'＋ Marcar Pokémon como adquirido';$('modalOwnedBadge').textContent=isOwned(p)?'✓ Pokémon adquirido':'Ainda não adquirido';render();updateStats()});
+  $('cardLanguage').addEventListener('change',e=>{currentLanguage=e.target.value;loadModalCards(p)});
+  loadModalCards(p);
+}
 async function loadModalCards(p){currentCardPage=1;const holder=$('tcgCards');if(!holder)return;holder.innerHTML='<div class="loading"><span class="spinner"></span>Buscando cartas...</div>';try{const cards=await fetchPokemonCards(p,currentLanguage);currentCards=cards;$('modalFoundCount').textContent=cards.length;renderModalCards(p)}catch(err){holder.innerHTML=`<div class="modal-error">Não foi possível carregar as cartas agora.<br><small>${escapeHTML(err.message)}</small><br><button class="modal-action" id="retryCards">Tentar novamente</button></div>`;$('retryCards')?.addEventListener('click',()=>loadModalCards(p))}}
 async function renderModalCards(p){
  const holder=$('tcgCards');if(!holder)return;
