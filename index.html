@@ -774,16 +774,14 @@ function fallbackCardBase(card,lang){const set=card.set||{},serieId=set.serie?.i
 function cardImageFallbacks(card,lang){const base=card.image||fallbackCardBase(card,lang);return base?[base+'/low.png',base]:[]}
 const CARD_LANGUAGES=['en','fr','es','es-mx','it','pt','pt-br','de','ja','ko','zh-tw','id','th','zh-cn'];
 async function fetchCardsInLanguage(dex,lang){
- // O endpoint dedicado /dex-ids inclui cartas recentes e evita falhas do filtro dexId em /cards.
- // A versão da chave invalida resultados vazios guardados pela consulta antiga.
- const key='dex-endpoint-v2:'+lang+':'+dex;
+ const key=lang+':'+dex;
  if(cardCache.has(key))return cardCache.get(key);
  const cached=JSON.parse(localStorage.getItem(CARD_CACHE_KEY)||'{}');
  if(cached[key]&&Date.now()-cached[key].time<24*60*60*1000){cardCache.set(key,Promise.resolve(cached[key].data));return cached[key].data}
  const promise=(async()=>{
   const all=[],pageSize=250;let page=1;
   while(true){
-   const url=`https://api.tcgdex.net/v2/${lang}/dex-ids/${dex}?pagination:page=${page}&pagination:itemsPerPage=${pageSize}`;
+   const url=`https://api.tcgdex.net/v2/${lang}/cards?dexId=eq:${dex}&category=eq:Pokemon&pagination:page=${page}&pagination:itemsPerPage=${pageSize}`;
    const r=await fetch(url);
    if(!r.ok){if(page===1&&(r.status===404||r.status===400))return [];throw Error(`Erro ${r.status} ao consultar o idioma ${lang}.`)}
    const data=await r.json(),rows=Array.isArray(data)?data:[];
@@ -849,7 +847,15 @@ async function renderModalCards(p){
  $('modalCardCount').textContent=countCards(p.key);$('modalFoundCount').textContent=currentCards.length;
  if(!currentCards.length){holder.innerHTML='<div class="empty">Nenhuma carta encontrada para esta espécie nos idiomas consultados. A cobertura da TCGdex pode variar por coleção e idioma.</div>';return}
  const query=$('cardSearch')?.value.trim().toLocaleLowerCase('pt-BR')||'';
- const filteredCards=currentCards.filter(c=>!query||[c.name,c.id,c.localId,c.set?.name,c.set?.id,c.rarity,...(c.types||[])].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR').includes(query));
+ const normalizeCardNumber=value=>String(value||'').toLocaleLowerCase('pt-BR').replace(/^0+(?=\\d)/,'').replace(/\\s/g,'');
+ const filteredCards=currentCards.filter(c=>{
+  if(!query)return true;
+  const total=c.set?.cardCount?.official||c.set?.cardCount?.total||'';
+  const number=String(c.localId||c.id.slice(c.id.lastIndexOf('-')+1));
+  const searchable=[c.name,c.id,c.localId,c.set?.name,c.set?.id,c.rarity,...(c.types||[])].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR');
+  const q=normalizeCardNumber(query),numberWithTotal=normalizeCardNumber(number+(total?'/'+total:''));
+  return searchable.includes(query)||numberWithTotal.includes(q)||normalizeCardNumber(number)===q;
+ });
  $('cardSearchCount').textContent=query?filteredCards.length+' resultado(s)':currentCards.length+' cartas';
  if(!filteredCards.length){holder.innerHTML='<div class="empty">Nenhuma carta corresponde à sua busca. Tente outro nome, coleção ou número.</div>';return}
  const totalPages=Math.max(1,Math.ceil(filteredCards.length/CARD_PAGE_SIZE));currentCardPage=Math.min(Math.max(1,currentCardPage),totalPages);
