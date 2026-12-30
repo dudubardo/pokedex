@@ -491,6 +491,13 @@ button:focus-visible,[role="button"]:focus-visible{
  .nav-btn{font-size:10px}
 }
 
+
+/* Botão de detalhes aparece sobre a carta ao passar o mouse */
+.home-search-art{position:relative;width:112px;height:156px;display:flex;align-items:center;justify-content:center}
+.home-search-art img{display:block}
+.home-search-detail-overlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:9px 12px;border:1px solid rgba(255,255,255,.48);border-radius:10px;background:rgba(27,23,38,.88);color:#fff;font-weight:750;font-size:.78rem;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s ease;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.home-search-result:hover .home-search-detail-overlay,.home-search-result:focus-within .home-search-detail-overlay{opacity:1;pointer-events:auto}
+@media(hover:none),(max-width:600px){.home-search-art{width:92px;height:128px}.home-search-detail-overlay{opacity:1;pointer-events:auto;padding:7px 9px;font-size:.7rem}}
 </style>
 </head>
 <body>
@@ -833,7 +840,7 @@ async function searchHomeCards(page=1,existingToken=null){
    window.homeSearchHasNext=cards.length===pageSize;
   }
   const shown=cards;
-  holder.innerHTML=shown.map((c,i)=>{const img=cardImage(c,'en'),set=c.set?.name||c.id.slice(0,c.id.lastIndexOf('-'));return '<article class="home-search-result"><img src="'+escapeHTML(img||'')+'" alt="'+escapeHTML(c.name)+'" loading="lazy"><div class="home-search-result-copy"><strong>'+escapeHTML(c.name)+'</strong><small>'+escapeHTML(set)+' · Nº '+escapeHTML(c.localId||'—')+(c.set?.cardCount?.official||c.set?.cardCount?.total?'/'+escapeHTML(String(c.set.cardCount.official||c.set.cardCount.total)):'')+'</small><div class="home-search-result-actions"><button type="button" class="secondary" data-home-detail="'+i+'">Ver detalhes</button><button type="button" data-home-mark="'+i+'">Marcar Pokémon</button><button type="button" class="secondary" data-home-add="'+i+'">Adicionar a álbum</button></div></div></article>'}).join('');
+  holder.innerHTML=shown.map((c,i)=>{const img=cardImage(c,'en'),set=c.set?.name||c.id.slice(0,c.id.lastIndexOf('-'));return '<article class="home-search-result"><div class="home-search-art"><img src="'+escapeHTML(img||'')+'" alt="'+escapeHTML(c.name)+'" loading="lazy"><button type="button" class="home-search-detail-overlay" data-home-detail="'+i+'">Ver detalhes</button></div><div class="home-search-result-copy"><strong>'+escapeHTML(c.name)+'</strong><small>'+escapeHTML(set)+' · Nº '+escapeHTML(c.localId||'—')+(c.set?.cardCount?.official||c.set?.cardCount?.total?'/'+escapeHTML(String(c.set.cardCount.official||c.set.cardCount.total)):'')+'</small><div class="home-search-result-actions"><button type="button" data-home-mark="'+i+'">Marcar Pokémon</button><button type="button" class="secondary" data-home-add="'+i+'">Adicionar a álbum</button></div></div></article>'}).join('');
   holder.querySelectorAll('[data-home-detail]').forEach(b=>b.addEventListener('click',()=>openCardDetail(shown[Number(b.dataset.homeDetail)])));
   holder.querySelectorAll('.home-search-result img').forEach((img,i)=>{img.title='Clique para ver os detalhes da carta';img.addEventListener('click',()=>openCardDetail(shown[i]))});
   holder.querySelectorAll('[data-home-mark]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;try{const p=await resolveHomeCardPokemon(shown[Number(b.dataset.homeMark)]);if(!p){await showAlert('Pokémon não identificado','Não consegui relacionar esta carta a uma entrada da Pokédex.');return}if(isOwned(p)){manualOwned.delete(p.key);b.textContent='Marcar Pokémon'}else{manualOwned.add(p.key);b.textContent='Pokémon marcado'}save();render();updateStats();status.textContent=p.nameDisplay+' atualizado na Pokédex.'}catch(e){await showAlert('Não foi possível marcar',e.message)}finally{b.disabled=false}}));
