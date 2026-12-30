@@ -258,6 +258,53 @@ button:focus-visible,[role="button"]:focus-visible{
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* Home — resumo compacto alinhado ao Dark Chrome */
+.home-view{max-width:920px;margin:0 auto;padding:26px 0 52px}
+.home-welcome{display:flex;align-items:center;justify-content:center;gap:22px;max-width:720px;margin:4px auto 25px}
+.home-mascot{width:112px;height:112px;flex:0 0 112px;display:grid;place-items:center;border:1px solid #737b8b;border-radius:26px;background:linear-gradient(145deg,#303341,#191c26);box-shadow:inset 0 1px 0 #ffffff25,0 10px 28px #0005,0 0 22px #b7a0f51a}
+.home-mascot img{width:100px;height:100px;object-fit:contain;filter:drop-shadow(0 5px 9px #0008)}
+.home-intro{text-align:left;margin:0;max-width:520px}
+.home-intro .eyebrow{font-size:10px;letter-spacing:1.8px}
+.home-intro h2{font-size:clamp(25px,4vw,36px);margin:7px 0 8px;line-height:1.12}
+.home-intro p{font-size:14px;line-height:1.6;color:#c0c4d0}
+.home-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:720px;margin:0 auto 28px}
+.home-summary-item{display:flex;align-items:center;gap:13px;min-width:0;padding:13px 16px;border:1px solid #626a7a;border-radius:15px;background:linear-gradient(145deg,#252a35,#171a23);box-shadow:inset 0 1px 0 #ffffff17,0 6px 16px #0003}
+.home-summary-symbol{width:37px;height:37px;flex:0 0 37px;display:grid;place-items:center;border:1px solid #aaa1c2;border-radius:11px;background:linear-gradient(145deg,#625a79,#343142);color:#f4efff;font-size:20px;text-shadow:0 1px 5px #fff5}
+.home-summary-symbol.album{font-size:22px}
+.home-summary-item strong{display:block;color:#fff;font-size:23px;line-height:1.1;font-variant-numeric:tabular-nums}
+.home-summary-item span:last-child{display:block;color:#c0c4d0;font-size:11px;margin-top:4px}
+.home-section-label{max-width:720px;margin:0 auto 11px;color:#c9c2d9;font-size:10px;font-weight:700;letter-spacing:1.7px}
+.home-choices{max-width:720px;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:0 auto}
+.home-card{min-height:126px;padding:17px 18px;display:grid;grid-template-columns:62px minmax(0,1fr) 20px;align-items:center;gap:13px;border-radius:17px;text-align:left}
+.home-card .home-icon{width:62px;height:62px;display:grid;place-items:center}
+.home-card .home-icon img{width:62px;height:62px}
+.home-card .album-home-icon{font-size:43px;line-height:1;color:#e0d9ee}
+.home-card-copy{display:block;min-width:0}
+.home-card-copy strong{display:block;font-size:18px;line-height:1.25}
+.home-card-copy>span{display:block;margin-top:5px;color:#c0c4d0;font-size:11px;line-height:1.45}
+.home-arrow{justify-self:end;color:#c7bddf;font-size:21px;transition:transform .18s,color .18s}
+.home-card:hover .home-arrow{transform:translate(2px,-2px);color:#fff}
+@media(max-width:600px){
+ .home-view{padding:15px 0 35px}
+ .home-welcome{gap:13px;margin:0 auto 19px;justify-content:flex-start}
+ .home-mascot{width:78px;height:78px;flex-basis:78px;border-radius:19px}
+ .home-mascot img{width:72px;height:72px}
+ .home-intro h2{font-size:24px}
+ .home-intro p{font-size:12px;line-height:1.45}
+ .home-summary{gap:8px;margin-bottom:23px}
+ .home-summary-item{gap:9px;padding:11px 10px;border-radius:13px}
+ .home-summary-symbol{width:31px;height:31px;flex-basis:31px;font-size:17px}
+ .home-summary-item strong{font-size:20px}
+ .home-summary-item span:last-child{font-size:10px}
+ .home-choices{grid-template-columns:1fr;gap:9px}
+ .home-card{min-height:100px;padding:13px 14px;grid-template-columns:55px minmax(0,1fr) 18px;gap:11px}
+ .home-card .home-icon,.home-card .home-icon img{width:55px;height:55px}
+ .home-card .album-home-icon{font-size:38px}
+ .home-card-copy strong{font-size:17px}
+ .home-card-copy>span{font-size:11px}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -280,7 +327,7 @@ button:focus-visible,[role="button"]:focus-visible{
   <div class="brand"><div class="logo"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt="Mimikyu"></div><div><h1>Ghost Dex</h1><p>Minha coleção Pokémon TCG</p></div></div>
   <div class="account-bar"><div class="save" id="saveStatus">● Conectando à sua coleção...</div><button id="signOutBtn" type="button" hidden>Sair da conta</button></div>
 </header>
-<section id="homeView" class="app-view active home-view"><div class="home-intro"><div class="eyebrow">Bem-vindo à Ghost Dex</div><h2>Sua coleção, do seu jeito.</h2><p>Escolha por onde quer continuar.</p></div><div class="home-choices"><button class="home-card" type="button" data-view="dexView"><span class="home-icon"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt="Mimikyu"></span><strong>Pokédex</strong><span>Explore os Pokémon, formas e acompanhe suas conquistas.</span></button><button class="home-card" type="button" data-view="albumView"><span class="home-icon album-home-icon" aria-hidden="true">📖</span><strong>Álbum de cartas</strong><span>Veja e organize as cartas que você guardou.</span></button></div></section>
+<section id="homeView" class="app-view active home-view"><div class="home-welcome"><div class="home-mascot"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt="Mimikyu"></div><div class="home-intro"><div class="eyebrow">SEU UNIVERSO POKÉMON</div><h2>Bem-vindo ao Ghost Dex.</h2><p>Seu espaço para acompanhar Pokémon e organizar sua coleção de cartas.</p></div></div><div class="home-summary" aria-label="Resumo da coleção"><div class="home-summary-item"><span class="home-summary-symbol" aria-hidden="true">✦</span><div><strong id="homeOwnedCount">0</strong><span>Pokémon registrados</span></div></div><div class="home-summary-item"><span class="home-summary-symbol album" aria-hidden="true">▤</span><div><strong id="homeCardCount">0</strong><span>Cartas adquiridas</span></div></div></div><div class="home-section-label">EXPLORE SUA COLEÇÃO</div><div class="home-choices"><button class="home-card" type="button" data-view="dexView"><span class="home-icon"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt=""></span><span class="home-card-copy"><strong>Pokédex</strong><span>Explore Pokémon, formas e suas conquistas.</span></span><span class="home-arrow" aria-hidden="true">↗</span></button><button class="home-card" type="button" data-view="albumView"><span class="home-icon album-home-icon" aria-hidden="true">▤</span><span class="home-card-copy"><strong>Álbum de cartas</strong><span>Veja e organize as cartas que você guardou.</span></span><span class="home-arrow" aria-hidden="true">↗</span></button></div></section>
 <nav class="main-nav home-hidden" id="mainNav" aria-label="Menu principal">
   <button class="nav-btn" data-view="homeView">⌂ Início</button>
   <button class="nav-btn active" data-view="dexView"><img class="nav-mimikyu" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt=""> Pokédex</button>
@@ -465,7 +512,7 @@ ensureAlbumMigration();
 function albumHasPokemon(key){return albumCards.some(c=>c.pokemonKey===key)}
 function isOwned(p){return manualOwned.has(p.key)||albumHasPokemon(p.key)}
 function countCards(key){return albumCards.filter(c=>c.pokemonKey===key).length}
-function updateStats(){const n=catalog.filter(isOwned).length,total=catalog.length;$('ownedCount').textContent=n;$('totalCount').textContent=total||'—';$('progressBar').style.width=(total?Math.min(100,n/total*100):0)+'%';$('albumNavCount').textContent=albumCards.length;$('albumCount').textContent=albumCards.length;$('albumPokemonCount').textContent=new Set(albumCards.map(c=>c.pokemonKey)).size}
+function updateStats(){const n=catalog.filter(isOwned).length,total=catalog.length;$('ownedCount').textContent=n;$('totalCount').textContent=total||'—';$('progressBar').style.width=(total?Math.min(100,n/total*100):0)+'%';$('albumNavCount').textContent=albumCards.length;$('albumCount').textContent=albumCards.length;$('albumPokemonCount').textContent=new Set(albumCards.map(c=>c.pokemonKey)).size;$('homeOwnedCount').textContent=n;$('homeCardCount').textContent=albumCards.length}
 function makeTypeButtons(){const bar=$('typebar');bar.innerHTML='';[['all','Todos os tipos','#8e78ba'],...TYPES].forEach(([id,label,color])=>{const b=document.createElement('button');b.className='type'+(selectedType===id?' active':'');b.dataset.type=id;b.innerHTML=id==='all'?label:`<span class="type-dot" style="background:${color}"></span>${label}`;b.addEventListener('click',()=>{selectedType=id;makeTypeButtons();render()});bar.appendChild(b)})}
 function getFiltered(){const q=search.value.trim().toLocaleLowerCase('pt-BR'),s=status.value,g=generation.value;return catalog.filter(p=>(selectedType==='all'||p.types.includes(selectedType))&&(!q||`${p.name} ${p.label} ${p.id} ${p.dexId||''}`.toLocaleLowerCase('pt-BR').includes(q))&&(s==='all'||(s==='owned'&&isOwned(p))||(s==='missing'&&!isOwned(p)))&&(g==='all'||String(p.gen)===g))}
 async function getDetail(item){const cacheKey=item.url||item.name;if(detailCache.has(cacheKey))return detailCache.get(cacheKey);const promise=fetch(item.url).then(r=>{if(!r.ok)throw Error('Pokémon não encontrado');return r.json()}).catch(()=>null);detailCache.set(cacheKey,promise);return promise}
