@@ -260,7 +260,20 @@ button:focus-visible,[role="button"]:focus-visible{
 
 
 /* Home — resumo compacto alinhado ao Dark Chrome */
-.home-view{max-width:920px;margin:0 auto;padding:26px 0 52px}
+.home-view{position:relative;isolation:isolate;max-width:920px;margin:0 auto;padding:26px 0 52px}
+.home-view::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-18px -34px 0;border-radius:34px;background:
+ radial-gradient(ellipse at 12% 12%,#9d8ac51a 0,transparent 31%),
+ radial-gradient(ellipse at 88% 28%,#8b9bb51a 0,transparent 29%),
+ radial-gradient(ellipse at 50% 100%,#8066b012 0,transparent 38%),
+ radial-gradient(circle at 7% 42%,#dce1f05c 0 1px,transparent 1.8px),
+ radial-gradient(circle at 91% 15%,#dce1f04d 0 1px,transparent 1.8px),
+ radial-gradient(circle at 82% 78%,#b7a0f54d 0 1px,transparent 1.8px),
+ radial-gradient(circle at 22% 88%,#dce1f044 0 1px,transparent 1.8px);
+ opacity:.9}
+.home-view::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:0;left:50%;transform:translateX(-50%);width:min(76%,560px);height:1px;background:linear-gradient(90deg,transparent,#c7cbd855 24%,#b7a0f588 50%,#c7cbd855 76%,transparent);box-shadow:0 0 18px #b7a0f522}
+.home-intro h2{text-shadow:0 2px 18px #c5b5f51a}
+.home-summary-item,.home-card{box-shadow:inset 0 1px 0 #ffffff18,0 8px 22px #0003}
+.home-summary-item:hover,.home-card:hover{box-shadow:inset 0 1px 0 #ffffff26,0 12px 28px #0005,0 0 18px #b7a0f512}
 .home-welcome{display:block;max-width:720px;margin:4px auto 25px;text-align:center}
 .home-intro{text-align:center;margin:0 auto;max-width:620px}
 .home-intro .eyebrow{font-size:10px;letter-spacing:1.8px}
