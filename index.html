@@ -812,14 +812,14 @@ async function searchHomeCards(page=1,existingToken=null){
  const numberMatch=query.match(/^0*([0-9]+)(?:\s*\/\s*0*([0-9]+))?$/),exactNumber=Boolean(numberMatch?.[2]);
  status.textContent='Consultando o catálogo de cartas...';holder.innerHTML='';pagination.innerHTML='';
  try{
-  const filter=numberMatch?'localId=eq:'+encodeURIComponent(String(Number(numberMatch[1]))):'name='+encodeURIComponent(query);
+  const filter=numberMatch?'localId='+encodeURIComponent(String(Number(numberMatch[1]))):'name='+encodeURIComponent(query);
   const apiPage=exactNumber?1:page,apiPageSize=exactNumber?250:pageSize;
   const response=await fetch('https://api.tcgdex.net/v2/en/cards?'+filter+'&category=eq:Pokemon&pagination:page='+apiPage+'&pagination:itemsPerPage='+apiPageSize);
   if(!response.ok)throw Error('Erro '+response.status+' ao consultar o catálogo.');
   let cards=await response.json();if(!Array.isArray(cards))cards=[];
   cards=await Promise.all(cards.map(c=>enrichCardSet({...c,language:'en'},'en')));
   if(exactNumber){
-   cards=cards.filter(c=>normalizeHomeNum(c.localId)===normalizeHomeNum(numberMatch[1])&&normalizeHomeNum(c.set?.cardCount?.official||c.set?.cardCount?.total)===normalizeHomeNum(numberMatch[2]));
+   cards=cards.filter(c=>normalizeHomeNum(c.localId)===normalizeHomeNum(numberMatch[1])&&[c.set?.cardCount?.official,c.set?.cardCount?.total].some(total=>total!=null&&normalizeHomeNum(total)===normalizeHomeNum(numberMatch[2])));
    const totalMatches=cards.length;
    cards=cards.slice((page-1)*pageSize,page*pageSize);
    if(token!==homeSearchToken)return;
