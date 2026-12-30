@@ -849,7 +849,11 @@ async function renderModalCards(p){
  const query=$('cardSearch')?.value.trim().toLocaleLowerCase('pt-BR')||'';
  const normalizeCardNumber=value=>String(value||'').toLocaleLowerCase('pt-BR').replace(/^0+(?=\d)/,'').replace(/\s/g,'');
  const numberQuery=query.match(/^0*([0-9]+)(?:\s*\/\s*0*([0-9]+))?$/);
- const filteredCards=currentCards.filter(c=>{
+ let cardsForSearch=currentCards;
+ if(numberQuery?.[2]){
+  cardsForSearch=await Promise.all(currentCards.map(c=>enrichCardSet(c,c.language||currentLanguage)));
+ }
+ const filteredCards=cardsForSearch.filter(c=>{
   if(!query)return true;
   const number=String(c.localId||c.id.slice(c.id.lastIndexOf('-')+1));
   const total=c.set?.cardCount?.official||c.set?.cardCount?.total||'';
