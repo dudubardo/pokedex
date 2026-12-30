@@ -314,6 +314,36 @@ button:focus-visible,[role="button"]:focus-visible{
  .home-card-copy>span{font-size:11px}
 }
 
+
+/* Álbum de cartas — organização visual */
+.album-hero{align-items:center;margin-bottom:24px}
+.album-controls{padding:15px;background:linear-gradient(145deg,#211e2d,#191722);border:1px solid #484157;border-radius:17px;margin:0 0 22px;box-shadow:0 12px 30px #0002}
+.album-search-row{display:flex;gap:10px;align-items:center}
+.album-search-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:#12111a;border:1px solid #494257;border-radius:11px;padding:0 12px;color:#bca9e8}
+.album-search-wrap>span{font-size:23px;line-height:1}
+.album-search-wrap input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:var(--text);padding:12px 0;font:inherit}
+.album-search-wrap:focus-within{border-color:#a78bfa;box-shadow:0 0 0 3px #a78bfa20}
+.album-new{white-space:nowrap;background:linear-gradient(135deg,#8063bd,#59447f);border-color:#a58bd5;color:#fff}
+.album-filter-row{display:flex;align-items:end;gap:10px;margin-top:12px}
+.album-filter-row label{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.album-filter-row label>span{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding-left:2px}
+.album-filter-row select{width:100%;min-width:0;background:#12111a;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 11px;font:inherit}
+.album-delete{white-space:nowrap}
+.album-list-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 2px 13px}
+.album-list-heading .eyebrow{font-size:9px;letter-spacing:1.5px}
+.album-list-heading h3{margin:2px 0 0;font-size:20px}
+.album-list-heading>span{font-size:12px;color:var(--muted);padding-bottom:3px}
+.album-grid{align-items:start}
+.album-card{overflow:hidden;padding:10px;background:linear-gradient(155deg,#292538,#191722);border-color:#464052;box-shadow:0 8px 22px #0002;transition:transform .18s,border-color .18s,box-shadow .18s}
+.album-card:hover{transform:translateY(-3px);border-color:#8d75bd;box-shadow:0 14px 30px #0005}
+.album-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:radial-gradient(ellipse at 50% 42%,#55416b55,#171520 72%);border:1px solid #393347;border-radius:10px;padding:5px}
+.album-card strong{font-size:14px;line-height:1.3;margin:10px 2px 5px}
+.album-card small{margin:2px 2px;color:#aaa4bb}
+.album-card small b{color:#d8c9f5;font-weight:600}
+.album-remove{width:100%;margin-top:10px;padding:8px 10px;border-color:#634354;background:#33212c;color:#eab8c8}
+.album-remove:hover{background:#4a2939}
+@media(max-width:600px){.album-hero{display:block}.album-search-row{align-items:stretch;flex-direction:column}.album-new{width:100%}.album-filter-row{display:grid;grid-template-columns:1fr 1fr}.album-delete{grid-column:1/-1;width:100%}.album-list-heading h3{font-size:18px}.album-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.album-card{padding:7px}.album-card strong{font-size:12px}.album-card small{font-size:10px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -424,9 +454,9 @@ button:focus-visible,[role="button"]:focus-visible{
 <div class="grid" id="pokemonGrid"><div class="loading"><span class="spinner"></span>Carregando Pokédex...</div></div>
 </div>
 <section id="albumView" class="app-view">
-  <section class="hero compact-hero"><div><div class="eyebrow">Minha coleção pessoal</div><h2>Álbum de cartas.</h2><p>Todas as cartas que você salvou nos detalhes dos Pokémon.</p></div><div class="stats"><div class="stat"><strong id="albumCount">0</strong><span>Cartas no álbum</span></div><div class="stat"><strong id="albumPokemonCount">0</strong><span>Pokémon representados</span></div></div></section>
-  <div class="album-toolbar"><input id="albumSearch" type="search" placeholder="Buscar carta, coleção ou Pokémon..." aria-label="Buscar no álbum"><select id="albumCollection" aria-label="Selecionar álbum"><option value="all">Todos os álbuns</option></select><button class="modal-action" id="newAlbumBtn" type="button">＋ Novo álbum</button><button class="modal-action danger-action" id="deleteAlbumBtn" type="button">Apagar álbum selecionado</button><select id="albumLanguage" aria-label="Filtrar idioma"><option value="all">Todos os idiomas</option><option value="en">Inglês</option><option value="fr">Francês</option><option value="es">Espanhol</option><option value="es-mx">Espanhol (América Latina)</option><option value="it">Italiano</option><option value="pt">Português</option><option value="pt-br">Português (Brasil)</option><option value="de">Alemão</option><option value="ja">Japonês</option><option value="ko">Coreano</option><option value="zh-cn">Chinês simplificado</option><option value="zh-tw">Chinês tradicional</option><option value="id">Indonésio</option><option value="th">Tailandês</option></select></div>
-  <div class="sectionhead"><h3>Minhas cartas</h3><span id="albumShownCount"></span></div>
+  <section class="hero compact-hero album-hero"><div><div class="eyebrow">Coleção pessoal · Ghost Dex</div><h2>Meu álbum de cartas.</h2><p>Suas cartas favoritas, organizadas em coleções e sempre à mão.</p></div><div class="stats"><div class="stat"><strong id="albumCount">0</strong><span>Cartas guardadas</span></div><div class="stat"><strong id="albumPokemonCount">0</strong><span>Pokémon diferentes</span></div></div></section>
+  <section class="album-controls" aria-label="Controles do álbum"><div class="album-search-row"><label class="album-search-wrap"><span>⌕</span><input id="albumSearch" type="search" placeholder="Buscar carta, Pokémon ou coleção..." aria-label="Buscar no álbum"></label><button class="modal-action album-new" id="newAlbumBtn" type="button">＋ Criar coleção</button></div><div class="album-filter-row"><label><span>Coleção</span><select id="albumCollection" aria-label="Selecionar álbum"><option value="all">Todos os álbuns</option></select></label><label><span>Idioma</span><select id="albumLanguage" aria-label="Filtrar idioma"><option value="all">Todos os idiomas</option><option value="en">Inglês</option><option value="fr">Francês</option><option value="es">Espanhol</option><option value="es-mx">Espanhol (América Latina)</option><option value="it">Italiano</option><option value="pt">Português</option><option value="pt-br">Português (Brasil)</option><option value="de">Alemão</option><option value="ja">Japonês</option><option value="ko">Coreano</option><option value="zh-cn">Chinês simplificado</option><option value="zh-tw">Chinês tradicional</option><option value="id">Indonésio</option><option value="th">Tailandês</option></select></label><button class="modal-action danger-action album-delete" id="deleteAlbumBtn" type="button">Apagar coleção</button></div></section>
+  <div class="album-list-heading"><div><div class="eyebrow">Sua biblioteca</div><h3>Cartas salvas</h3></div><span id="albumShownCount"></span></div>
   <div class="grid album-grid" id="albumGrid"><div class="empty">Seu álbum ainda está vazio. Abra um Pokémon e salve suas cartas favoritas!</div></div>
 </section>
 
