@@ -531,7 +531,7 @@ button:focus-visible,[role="button"]:focus-visible{
  <div class="home-search-heading"><div><div class="eyebrow">BUSCA RÁPIDA</div><h3>Encontre uma carta.</h3><p>Pesquise pelo Pokémon ou pela numeração, como 002/69.</p></div></div>
  <div class="home-search-controls"><input id="homeCardSearch" type="search" placeholder="Nome da carta ou número (ex.: 002/69)" autocomplete="off"><select id="homeCardSearchLanguage" class="home-search-language" aria-label="Idioma das cartas"><option value="all">Todos os idiomas</option><option value="en">Inglês</option><option value="ja">Japonês</option><option value="zh-tw">Chinês tradicional</option><option value="zh-cn">Chinês simplificado</option><option value="pt">Português</option><option value="pt-br">Português (Brasil)</option><option value="fr">Francês</option><option value="de">Alemão</option><option value="es">Espanhol</option><option value="es-mx">Espanhol (México)</option><option value="it">Italiano</option><option value="ko">Coreano</option><option value="id">Indonésio</option><option value="th">Tailandês</option></select><button id="homeCardSearchBtn" type="button">Buscar cartas</button></div>
  <div id="homeCardSearchStatus" class="home-search-status" aria-live="polite"></div><div id="homeCardSearchResults" class="home-card-search-results"></div><div id="homeSearchPagination" class="home-search-pagination"></div>
-</section><div class="home-version">Versão 1.0.0 <span>·</span> Atualizado em 30/12/2026</div></section>
+</section><div class="home-version">Versão 1.0.1 <span>·</span> Atualizado em 30/12/2026</div></section>
 <nav class="main-nav home-hidden" id="mainNav" aria-label="Menu principal">
   <button class="nav-btn" data-view="homeView">⌂ Início</button>
   <button class="nav-btn active" data-view="dexView"><img class="nav-mimikyu" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt=""> Pokédex</button>
@@ -863,10 +863,19 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
  status.textContent=selectedLanguage==='all'?'Consultando vários idiomas...':'Consultando o catálogo em '+homeLanguageLabel(selectedLanguage)+'...';
  holder.innerHTML='';pagination.innerHTML='';
  try{
-  const filter=numberMatch?'localId='+encodeURIComponent(String(Number(numberMatch[1]))):'name='+encodeURIComponent(query);
-  const categoryByLanguage={fr:'Pokémon',es:'Pokémon',it:'Pokémon',pt:'Pokémon',de:'Pokémon'};
+  const normalizedQuery=query.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
+  const matchingPokemon=numberMatch?[]:catalog.filter(p=>[p.nameDisplay,titleName(String(p.name||'').split('-')[0]),p.name,p.label].some(value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()===normalizedQuery));
+  const dexIds=[...new Set(matchingPokemon.map(p=>Number(p.dexId||p.id)).filter(Boolean))];
   const responses=await Promise.all(languages.map(async lang=>{
-   try{const category=categoryByLanguage[lang]||'Pokemon';const response=await fetch('https://api.tcgdex.net/v2/'+lang+'/cards?'+filter+'&category=eq:'+encodeURIComponent(category)+'&pagination:page=1&pagination:itemsPerPage=250');if(!response.ok){console.warn('TCGdex '+lang+' respondeu '+response.status);return []}const rows=await response.json();return Array.isArray(rows)?rows.map(card=>({...card,language:lang})):[]}catch(e){console.warn('Falha na busca TCGdex '+lang,e);return []}
+   try{
+    if(dexIds.length){const batches=await Promise.all(dexIds.map(dex=>fetchCardsInLanguage(dex,lang)));return batches.flat()}
+    const filter=numberMatch?'localId='+encodeURIComponent(String(Number(numberMatch[1]))):'name='+encodeURIComponent(query);
+    const categoryByLanguage={fr:'Pokémon',es:'Pokémon',it:'Pokémon',pt:'Pokémon',de:'Pokémon'};
+    const category=categoryByLanguage[lang]||'Pokemon';
+    const response=await fetch('https://api.tcgdex.net/v2/'+lang+'/cards?'+filter+'&category=eq:'+encodeURIComponent(category)+'&pagination:page=1&pagination:itemsPerPage=250');
+    if(!response.ok){console.warn('TCGdex '+lang+' respondeu '+response.status);return []}
+    const rows=await response.json();return Array.isArray(rows)?rows.map(card=>({...card,language:lang})):[];
+   }catch(e){console.warn('Falha na busca TCGdex '+lang,e);return []}
   }));
   let cards=responses.flat();
   if(token!==homeSearchToken)return;
