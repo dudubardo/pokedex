@@ -70,6 +70,14 @@
 .auth-brand{font-size:34px;text-align:center;display:flex;justify-content:center;align-items:center}.auth-brand img{width:64px;height:64px;object-fit:contain}.auth-box h2{text-align:center;margin:8px 0}.auth-box>p{text-align:center;color:#aaa1ba;font-size:13px;line-height:1.5;margin:8px 0 22px}
 .auth-box label{display:block;font-size:12px;color:#d7cfea;margin:13px 0 6px}
 .auth-box input{width:100%;box-sizing:border-box;background:#15131d;color:#fff;border:1px solid #514b61;border-radius:10px;padding:12px;font:inherit}
+.password-field{position:relative;display:flex;align-items:center}
+.password-field input{padding-right:46px}
+.password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;padding:6px;border:0;border-radius:8px;background:transparent;color:#bdb2d2;cursor:pointer}
+.password-toggle:hover{background:#ffffff0d;color:#fff}
+.password-toggle:focus-visible{outline:2px solid #a78bfa;outline-offset:1px}
+.password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.password-toggle.revealed{color:#d7c2ff}
+
 .auth-submit{width:100%;margin-top:18px;background:#7958b5;color:white;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:700;cursor:pointer}
 .auth-switch{display:block;margin:16px auto 0;background:none;border:0;color:#c4a9ff;text-decoration:underline;cursor:pointer;font:inherit;font-size:12px}
 .auth-error{min-height:18px;color:#ffb7c7;font-size:12px;margin-top:10px;text-align:center}
@@ -484,7 +492,7 @@ button:focus-visible,[role="button"]:focus-visible{
   <div class="auth-brand"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt="Mimikyu"></div><h2 id="authTitle">Entrar na Ghost Dex</h2>
   <p id="authDescription">Entre na sua conta para acessar sua coleção em qualquer dispositivo.</p>
   <label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="voce@email.com">
-  <label for="authPassword" id="authPasswordLabel">Senha</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres">
+  <label for="authPassword" id="authPasswordLabel">Senha</label><div class="password-field"><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"><button class="password-toggle" id="togglePassword" type="button" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   <button class="auth-submit" id="authSubmit" type="submit">Entrar</button>
   <div class="auth-error" id="authError" role="status"></div>
   <button class="auth-switch" id="forgotPassword" type="button">Esqueci minha senha</button>
@@ -632,6 +640,7 @@ async function initAuth(){
  let isPasswordRecovery=new URLSearchParams(window.location.hash.replace(/^#/,'')).get('type')==='recovery'||new URLSearchParams(window.location.search).get('type')==='recovery';
  if(isPasswordRecovery)setAuthMode('recovery');
  $('authSwitch').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));
+ $('togglePassword').addEventListener('click',()=>{const input=$('authPassword'),button=$('togglePassword'),show=input.type==='password';input.type=show?'text':'password';button.classList.toggle('revealed',show);button.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');button.setAttribute('aria-pressed',String(show));});
  $('forgotPassword').addEventListener('click',async()=>{
   const email=$('authEmail').value.trim();
   if(!email){$('authError').textContent='Digite seu e-mail primeiro para receber o link de recuperação.';$('authEmail').focus();return}
