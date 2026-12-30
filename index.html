@@ -816,8 +816,8 @@ function fallbackCardBase(card,lang=card.language||currentLanguage){
  let serieId=set.serie?.id||set.serieId||set.serie?.name?.toLowerCase();
  // A TCGdex deixou de indexar algumas séries japonesas no datas.json,
  // embora os arquivos continuem no CDN usando estas pastas.
- if(lang==='ja'&&setId){if(/^SM/i.test(setId))serieId='SM';else if(/^M/i.test(setId))serieId='M';else if(/^S/i.test(setId))serieId='S';else if(/^SV/i.test(setId))serieId='SV'}
- const localId=lang==='ja'&&/^\\d+$/.test(String(rawLocal||''))?String(rawLocal).padStart(3,'0'):rawLocal;
+ if(lang==='ja'&&setId){if(/^SM/i.test(setId))serieId='SM';else if(/^SV/i.test(setId))serieId='SV';else if(/^M/i.test(setId))serieId='M';else if(/^S/i.test(setId))serieId='S'}
+ const localId=lang==='ja'&&/^\d+$/.test(String(rawLocal||''))?String(rawLocal).padStart(3,'0'):rawLocal;
  return serieId&&setId&&localId?`https://assets.tcgdex.net/${lang}/${serieId}/${setId}/${localId}`:'';
 }
 function cardImage(card,lang=card.language||currentLanguage){const base=card.image||fallbackCardBase(card,lang);return base?base+'/low.webp':''}
