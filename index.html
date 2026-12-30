@@ -77,6 +77,187 @@
 .account-bar button{border:1px solid #514b61;background:#2b263a;color:#eee7ff;border-radius:9px;padding:7px 10px;cursor:pointer;font:inherit;font-size:11px}
 @media(max-width:600px){.auth-box{padding:23px}.account-bar{justify-content:flex-start}}
 
+
+/* Identidade visual Ghost Dex — Dark Chrome */
+:root{
+ --bg:#0d0e13;
+ --panel:#171922;
+ --panel2:#20232d;
+ --line:#454957;
+ --text:#f4f5f8;
+ --muted:#b7bbc7;
+ --purple:#b7a0f5;
+ --green:#83d9ad;
+ --pink:#d9b9ee;
+ --chrome-hi:#dce1eb;
+ --chrome-mid:#7f8798;
+ --chrome-low:#3d4351;
+}
+body{
+ background:
+  radial-gradient(ellipse at 50% -18%,#37304c 0,transparent 42%),
+  radial-gradient(ellipse at 100% 35%,#252938 0,transparent 38%),
+  var(--bg);
+ color:var(--text);
+}
+.wrap{position:relative}
+.brand h1{letter-spacing:.7px;text-shadow:0 1px 14px #c4b6ef22}
+.logo{
+ background:linear-gradient(145deg,#d7dce8 0%,#8e96a8 18%,#655b83 48%,#292b39 100%);
+ border:1px solid #c5cbd8a8;
+ box-shadow:0 0 0 1px #ffffff12 inset,0 7px 24px #0008,0 0 20px #b6a0f522;
+}
+.save{
+ color:#a9e8c5;
+ border-color:#527d69;
+ background:linear-gradient(145deg,#1c332b,#17251f);
+}
+.eyebrow{color:#d3b8f1}
+.stat,.filters,.stats-tile,.pokedex-stat,.modal-count{
+ background:linear-gradient(145deg,#222631,#171a23);
+ border-color:#505666;
+ box-shadow:inset 0 1px 0 #ffffff12,0 5px 16px #0002;
+}
+.progress{background:#292d38;border:1px solid #505564}
+.progress>div{background:linear-gradient(90deg,#8e79c9,#d0c6e6 48%,#82d5b0)}
+.field input,.field select,.album-toolbar input,.album-toolbar select,
+.cards-head select,.picker-panel .field input,.picker-panel .field select,
+.auth-box input{
+ background:#10131a;
+ border-color:#555d6d;
+ color:#f4f5f8;
+ box-shadow:inset 0 2px 5px #0005,0 1px 0 #ffffff0a;
+}
+.field input::placeholder,.album-toolbar input::placeholder,.auth-box input::placeholder{color:#9299a8}
+.field input:focus,.field select:focus,.album-toolbar input:focus,.album-toolbar select:focus,
+.cards-head select:focus,.auth-box input:focus{
+ border-color:#c2b4e8;
+ box-shadow:0 0 0 3px #b7a0f52b,inset 0 2px 5px #0005;
+}
+.nav-btn,.view-toggle button,.type,.modal-action,.cards-pagination button,
+.account-bar button{
+ background:linear-gradient(155deg,#2c303c,#1b1e27);
+ border:1px solid #626a7b;
+ color:#e9ebf1;
+ box-shadow:inset 0 1px 0 #ffffff18,0 2px 5px #0003;
+ transition:background .18s,border-color .18s,transform .18s,box-shadow .18s;
+}
+.nav-btn:hover,.view-toggle button:hover,.type:hover,.modal-action:hover,
+.cards-pagination button:not(:disabled):hover,.account-bar button:hover{
+ border-color:#c0c7d5;
+ background:linear-gradient(155deg,#3a4050,#252a36);
+ box-shadow:inset 0 1px 0 #ffffff24,0 4px 12px #0004;
+}
+.nav-btn.active,.view-toggle button.active,.type.active{
+ background:linear-gradient(145deg,#756b91,#49445e);
+ border-color:#c7bddf;
+ color:#fff;
+ box-shadow:inset 0 1px 0 #ffffff45,0 0 14px #b7a0f51c;
+}
+.nav-btn span{background:#45445a;color:#f4f1ff}
+.card,.album-card,.tcg-card{
+ background:linear-gradient(155deg,#262a35 0%,#1b1e27 58%,#151820 100%);
+ border-color:#4c5362;
+ box-shadow:inset 0 1px 0 #ffffff12,0 7px 18px #0003;
+}
+.card:hover,.album-card:hover,.tcg-card:hover{
+ border-color:#aeb8ca;
+ box-shadow:inset 0 1px 0 #ffffff24,0 10px 24px #0005,0 0 15px #b7a0f51a;
+}
+.card.owned,.tcg-card.in-album{
+ border-color:#6ba987;
+ background:linear-gradient(155deg,#233a34,#1a2928);
+}
+.sprite{background:radial-gradient(ellipse,#77708f55,transparent 70%)}
+.type-tag,.pokedex-abilities span{
+ background:linear-gradient(145deg,#414354,#2b2e3b);
+ border:1px solid #626779;
+ color:#f0eff7;
+}
+.mark{background:#353946;color:#e1e3eb;border:1px solid #5b6271}
+.owned .mark{background:#214333;color:#b7f1d0;border-color:#5c9c79}
+.home-card{
+ background:linear-gradient(145deg,#303341 0%,#20232e 55%,#171a22 100%);
+ border-color:#777f90;
+ box-shadow:inset 0 1px 0 #ffffff24,0 12px 28px #0004;
+}
+.home-card:hover{
+ border-color:#d0d5e0;
+ box-shadow:inset 0 1px 0 #ffffff35,0 16px 32px #0006,0 0 18px #b7a0f522;
+}
+.modal-backdrop,.picker-backdrop,.zoom-backdrop{background:#07090edb}
+.pokemon-modal,.picker-panel{
+ background:linear-gradient(150deg,#252936,#171a23 72%);
+ border:1px solid #788092;
+ box-shadow:inset 0 1px 0 #ffffff1c,0 25px 90px #000c;
+}
+.modal-heading{border-bottom-color:#555d6d}
+.modal-heading img{background:radial-gradient(ellipse,#77708f66,transparent 70%)}
+.pokedex-description{background:linear-gradient(145deg,#222631,#191c25);border-color:#555d6d;color:#e2e4eb}
+.pokedex-description strong{color:#d1c2f2}
+.modal-close,.zoom-close{
+ background:linear-gradient(145deg,#555d6d,#252a35);
+ border-color:#aeb6c6;
+ color:#fff;
+ box-shadow:inset 0 1px 0 #ffffff35,0 3px 10px #0005;
+}
+.tcg-card img,.album-card img,.card-no-image{background:#11141b}
+.tcg-card button{
+ background:linear-gradient(145deg,#5b5573,#343347);
+ border:1px solid #a39ab9;
+ color:#fff;
+ box-shadow:inset 0 1px 0 #ffffff30;
+}
+.tcg-card.in-album button{background:linear-gradient(145deg,#32654d,#214333);border-color:#78b995;color:#d2f7e1}
+.album-remove,.danger-action{
+ background:linear-gradient(145deg,#512f3d,#321f2a)!important;
+ border:1px solid #986477!important;
+ color:#ffd5df!important;
+}
+.notice{background:linear-gradient(145deg,#292b3b,#1d202b);border-color:#62617b;color:#e4e1f0}
+.empty{border-color:#697184;color:#c3c7d2}
+.foot{color:#969cab}
+.auth-gate{
+ background:
+  radial-gradient(ellipse at 50% 8%,#45405b 0,transparent 44%),
+  radial-gradient(ellipse at 100% 100%,#252a39 0,transparent 42%),
+  #0d0e13;
+}
+.auth-box{
+ background:linear-gradient(150deg,#292d3a,#191c26 72%);
+ border:1px solid #8991a2;
+ box-shadow:inset 0 1px 0 #ffffff24,0 24px 80px #000b;
+}
+.auth-box>p{color:#c0c4d0}
+.auth-box label{color:#e1e3eb}
+.auth-submit{
+ background:linear-gradient(145deg,#8d83a9,#5b5475 55%,#403d55);
+ border:1px solid #d0c8e2;
+ box-shadow:inset 0 1px 0 #ffffff45,0 5px 14px #0005;
+}
+.auth-submit:hover{filter:brightness(1.12)}
+.auth-switch{color:#d1c2f2}
+.auth-error{color:#ffbdca}
+.account-bar button{border-color:#626a7b}
+button:focus-visible,[role="button"]:focus-visible{
+ outline:2px solid #e0d7f7;
+ outline-offset:3px;
+}
+::selection{background:#9b8bc8;color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#11141b}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#777f91,#424958);border:2px solid #11141b;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:#aab2c2}
+@media(max-width:600px){
+ .wrap{padding-top:20px}
+ .home-card{border-radius:18px}
+ .auth-gate{padding:14px}
+ .auth-box{border-radius:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
