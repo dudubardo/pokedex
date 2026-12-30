@@ -227,6 +227,8 @@ function setAuthMode(mode){
  $('authError').textContent='';
 }
 async function initAuth(){
+ let isPasswordRecovery=new URLSearchParams(window.location.hash.replace(/^#/,'')).get('type')==='recovery'||new URLSearchParams(window.location.search).get('type')==='recovery';
+ if(isPasswordRecovery)setAuthMode('recovery');
  $('authSwitch').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));
  $('forgotPassword').addEventListener('click',async()=>{
   const email=$('authEmail').value.trim();
@@ -247,6 +249,7 @@ async function initAuth(){
     const {error}=await supabaseClient.auth.updateUser({password});
     if(error)throw error;
     $('authError').textContent='Senha alterada com sucesso! Entrando na sua coleção...';
+    isPasswordRecovery=false;
     const {data,error:sessionError}=await supabaseClient.auth.getSession();
     if(sessionError)throw sessionError;
     if(data.session?.user)await activateUser(data.session.user);
@@ -262,13 +265,15 @@ async function initAuth(){
  $('signOutBtn').addEventListener('click',async()=>{await supabaseClient.auth.signOut();});
  supabaseClient.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){
+   isPasswordRecovery=true;
    setTimeout(()=>{setAuthMode('recovery');$('authGate').hidden=false;$('authEmail').value=session?.user?.email||'';$('authPassword').value='';$('authPassword').focus()},0);
-  }else if(session?.user){setTimeout(()=>activateUser(session.user),0)}
+  }else if(session?.user&&!isPasswordRecovery){setTimeout(()=>activateUser(session.user),0)}
   else if(event==='SIGNED_OUT'){currentUser=null;activeUserId=null;dataReady=false;$('authGate').hidden=false;$('signOutBtn').hidden=true;$('saveStatus').textContent='Entre para sincronizar sua coleção'}
  });
  const {data,error}=await supabaseClient.auth.getSession();
  if(error){$('authError').textContent=error.message;return}
- if(data.session?.user)await activateUser(data.session.user);
+ if(data.session?.user&&!isPasswordRecovery)await activateUser(data.session.user);
+ else if(isPasswordRecovery){setAuthMode('recovery');$('authGate').hidden=false;$('authEmail').value=data.session?.user?.email||$('authEmail').value;$('authPassword').value='';}
  else $('authGate').hidden=false;
 }
 function ensureAlbumMigration(){if(albumCards.length&&!albumCollections.length){albumCollections=[{id:'album-default',name:'Meu álbum',createdAt:Date.now()}];albumCards.forEach(c=>c.collectionId='album-default');save()}else{albumCards.forEach(c=>{if(!c.collectionId&&albumCollections[0])c.collectionId=albumCollections[0].id})}}
