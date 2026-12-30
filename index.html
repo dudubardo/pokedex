@@ -61,14 +61,41 @@
 .card-no-image{aspect-ratio:3/4;display:grid;place-items:center;text-align:center;padding:12px;background:#15131d;border-radius:8px;color:var(--muted);font-size:11px}
 @media(max-width:700px){.pokedex-info{grid-template-columns:repeat(2,minmax(0,1fr))}.pokedex-stat{padding:7px 8px}}
 
+
+/* Autenticação Supabase */
+.auth-gate{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#34284b,#111019 70%);overflow:auto}
+.auth-gate[hidden]{display:none}
+.auth-box{width:min(100%,420px);padding:30px;background:#242132;border:1px solid #514365;border-radius:20px;box-shadow:0 24px 80px #0009}
+.auth-brand{font-size:34px;text-align:center}.auth-box h2{text-align:center;margin:8px 0}.auth-box>p{text-align:center;color:#aaa1ba;font-size:13px;line-height:1.5;margin:8px 0 22px}
+.auth-box label{display:block;font-size:12px;color:#d7cfea;margin:13px 0 6px}
+.auth-box input{width:100%;box-sizing:border-box;background:#15131d;color:#fff;border:1px solid #514b61;border-radius:10px;padding:12px;font:inherit}
+.auth-submit{width:100%;margin-top:18px;background:#7958b5;color:white;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:700;cursor:pointer}
+.auth-switch{display:block;margin:16px auto 0;background:none;border:0;color:#c4a9ff;text-decoration:underline;cursor:pointer;font:inherit;font-size:12px}
+.auth-error{min-height:18px;color:#ffb7c7;font-size:12px;margin-top:10px;text-align:center}
+.account-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.account-bar button{border:1px solid #514b61;background:#2b263a;color:#eee7ff;border-radius:9px;padding:7px 10px;cursor:pointer;font:inherit;font-size:11px}
+@media(max-width:600px){.auth-box{padding:23px}.account-bar{justify-content:flex-start}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+<div class="auth-gate" id="authGate">
+ <form class="auth-box" id="authForm">
+  <div class="auth-brand">👻</div><h2 id="authTitle">Entrar na Ghost Dex</h2>
+  <p id="authDescription">Entre na sua conta para acessar sua coleção em qualquer dispositivo.</p>
+  <label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="voce@email.com">
+  <label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres">
+  <button class="auth-submit" id="authSubmit" type="submit">Entrar</button>
+  <div class="auth-error" id="authError" role="status"></div>
+  <button class="auth-switch" id="authSwitch" type="button">Ainda não tem conta? Criar cadastro</button>
+ </form>
+</div>
 <div class="wrap">
 <header class="top">
   <div class="brand"><div class="logo">👻</div><div><h1>Ghost Dex</h1><p>Minha coleção Pokémon TCG</p></div></div>
-  <div class="save">● Progresso salvo neste navegador</div>
+  <div class="account-bar"><div class="save" id="saveStatus">● Conectando à sua coleção...</div><button id="signOutBtn" type="button" hidden>Sair da conta</button></div>
 </header>
 <nav class="main-nav" aria-label="Menu principal">
   <button class="nav-btn active" data-view="dexView">👻 Pokédex</button>
@@ -107,10 +134,15 @@
 </div>
 <div class="picker-backdrop" id="albumPicker" aria-hidden="true"><section class="picker-panel" role="dialog" aria-modal="true" aria-labelledby="pickerTitle"><button class="modal-close" id="pickerClose" aria-label="Fechar">×</button><h3 id="pickerTitle">Adicionar carta ao álbum</h3><p id="pickerHelp">Escolha onde guardar esta carta.</p><div id="pickerExistingWrap" class="field"><label for="pickerCollection">Álbum</label><select id="pickerCollection"></select></div><div class="field"><label for="pickerNewName">Criar novo álbum</label><input id="pickerNewName" type="text" placeholder="Ex.: Pokémon Fantasma"></div><div class="picker-actions"><button class="modal-action" id="pickerCancel" type="button">Cancelar</button><button class="modal-action owned-action" id="pickerConfirm" type="button">Salvar carta</button></div></section></div>
 <div class="zoom-backdrop" id="cardZoom" aria-hidden="true"><button class="zoom-close" id="zoomClose" aria-label="Fechar zoom">×</button><img id="zoomImage" alt="Carta ampliada"><div id="zoomCaption"></div></div>
-<div class="foot">Ghost Dex • Pokédex fornecida pela PokéAPI • Cartas fornecidas pela TCGdex.<br>Marcações e álbuns salvos neste navegador. Catálogos externos são atualizados conforme a disponibilidade das APIs.</div>
+<div class="foot">Ghost Dex • Pokédex fornecida pela PokéAPI • Cartas fornecidas pela TCGdex.<br>Sua coleção é salva com segurança na nuvem. Catálogos externos são atualizados conforme a disponibilidade das APIs.</div>
 </div>
 
 <script>
+const SUPABASE_URL='https://ewkzgvwetqsqshwdrcjr.supabase.co';
+const SUPABASE_KEY='sb_publishable_nJvnbhHnXuRBufJCrN4OLg_bfyV6Oqd';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const LOCAL_OWNER_KEY='ghostdex-local-owner-v1';
+let currentUser=null,dataReady=false,syncQueue=Promise.resolve(),activeUserId=null,authMode='login';
 const TYPES=[['normal','Normal','#A8A77A'],['fire','Fogo','#EE8130'],['water','Água','#6390F0'],['electric','Elétrico','#F7D02C'],['grass','Planta','#7AC74C'],['ice','Gelo','#96D9D6'],['fighting','Lutador','#C22E28'],['poison','Veneno','#A33EA1'],['ground','Terra','#E2BF65'],['flying','Voador','#A98FF3'],['psychic','Psíquico','#F95587'],['bug','Inseto','#A6B91A'],['rock','Pedra','#B6A136'],['ghost','Fantasma','#735797'],['dragon','Dragão','#6F35FC'],['dark','Noturno','#705746'],['steel','Aço','#B7B7CE'],['fairy','Fada','#D685AD']];
 const TYPE_PT=Object.fromEntries(TYPES.map(t=>[t[0],t[1]]));
 const FORM_PT={'alola':'Alola','alolan':'Alola','galar':'Galar','galarian':'Galar','hisui':'Hisui','hisuian':'Hisui','paldea':'Paldea','paldean':'Paldea','mega':'Mega','mega-x':'Mega X','mega-y':'Mega Y','primal':'Primitiva','origin':'Origem','altered':'Alterada','therian':'Therian','incarnate':'Forma Encarnada','sunny':'Ensolarado','rainy':'Chuvoso','snowy':'Nevoso','overcast':'Encoberto','sunshine':'Sol','plant':'Planta','sandy':'Areia','trash':'Lixo','wash':'Lavagem','heat':'Calor','frost':'Geada','fan':'Ventilador','mow':'Corte','sky':'Céu','land':'Solo','sea':'Mar','small':'Pequeno','average':'Médio','large':'Grande','super':'Gigante','busted':'Desmascarado','disguised':'Disfarçado','roaming':'Andarilha','chest':'Baú','blade':'Lâmina','shield':'Escudo','school':'Cardume','solo':'Solitário','dusk':'Crepúsculo','dawn':'Alvorecer','midday':'Diurno','midnight':'Noturno','amped':'Forma Aguda','low-key':'Forma Grave','hangry':'Faminto','full-belly':'Barriga Cheia','gulping':'Engolidor','gorging':'Engolidor Voraz','crowned-sword':'Espada Coroada','crowned-shield':'Escudo Coroado','eternamax':'Eternamax','complete':'Completa','10':'10%','50':'50%','white-striped':'Listrado Branco','blue-striped':'Listrado Azul','red-striped':'Listrado Vermelho','authentic':'Autêntica','phony':'Falsificada','artisan':'Artesanal','masterpiece':'Magistral','unremarkable':'Simples','three-segment':'Três Segmentos','two-segment':'Dois Segmentos','family-of-three':'Família de Três','family-of-four':'Família de Quatro','combat':'Combate','blaze':'Chama','aqua':'Água','pom-pom':'Pom-Pom','pau':'Pa’u','sensu':'Sensu','ash':'Cinzas','flying':'Voadora','noice':'Noice','hero':'Herói','zero':'Zero','terastal':'Terastal','stellar':'Estelar'};
@@ -125,7 +157,73 @@ function pokemonId(url){const m=url.match(/\/pokemon\/(\d+)\/?$/);return m?Numbe
 function generationFromId(id){if(id<=151)return 1;if(id<=251)return 2;if(id<=386)return 3;if(id<=493)return 4;if(id<=649)return 5;if(id<=721)return 6;if(id<=809)return 7;if(id<=905)return 8;return 9}
 function fallbackImage(id){return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`}
 function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify([...manualOwned]));localStorage.setItem(ALBUM_KEY,JSON.stringify(albumCards));localStorage.setItem(COLLECTIONS_KEY,JSON.stringify(albumCollections))}
+function persistLocal(){localStorage.setItem(STORAGE_KEY,JSON.stringify([...manualOwned]));localStorage.setItem(ALBUM_KEY,JSON.stringify(albumCards));localStorage.setItem(COLLECTIONS_KEY,JSON.stringify(albumCollections))}
+function save(){persistLocal();queueCloudSave()}
+function localHasCollection(){return manualOwned.size>0||albumCards.length>0||albumCollections.length>0}
+function queueCloudSave(){
+ if(!currentUser||!dataReady)return;
+ const uid=currentUser.id,snapshot={marks:[...manualOwned],albums:albumCollections.map(a=>({...a})),cards:albumCards.map(c=>({...c}))};
+ syncQueue=syncQueue.then(()=>persistCloudSnapshot(uid,snapshot)).then(()=>{if(currentUser?.id===uid)$('saveStatus').textContent='☁ Coleção sincronizada'}).catch(err=>{console.error('Falha ao sincronizar coleção:',err);if(currentUser?.id===uid)$('saveStatus').textContent='⚠ Erro ao sincronizar — tente novamente'});
+}
+async function persistCloudSnapshot(uid,snapshot){
+ const delCards=await supabaseClient.from('album_cards').delete().eq('user_id',uid);if(delCards.error)throw delCards.error;
+ const delAlbums=await supabaseClient.from('albums').delete().eq('user_id',uid);if(delAlbums.error)throw delAlbums.error;
+ const delMarks=await supabaseClient.from('pokemon_marks').delete().eq('user_id',uid);if(delMarks.error)throw delMarks.error;
+ if(snapshot.albums.length){const rows=snapshot.albums.map(a=>({user_id:uid,id:a.id,name:a.name,created_at:a.createdAt||Date.now()}));const r=await supabaseClient.from('albums').insert(rows);if(r.error)throw r.error}
+ if(snapshot.cards.length){const rows=snapshot.cards.map(c=>({user_id:uid,key:c.key,id:c.id,name:c.name,image:c.image||'',language:c.language||'en',pokemon_key:c.pokemonKey||null,pokemon_name:c.pokemonName||'',dex_id:Number(c.dexId)||null,collection_id:c.collectionId||null,set_id:c.setId||'',local_id:c.localId||'',set_name:c.setName||'',added_at:c.addedAt||Date.now()}));const r=await supabaseClient.from('album_cards').insert(rows);if(r.error)throw r.error}
+ if(snapshot.marks.length){const rows=snapshot.marks.map(key=>({user_id:uid,pokemon_key:key}));const r=await supabaseClient.from('pokemon_marks').insert(rows);if(r.error)throw r.error}
+}
+async function loadCloudCollection(user){
+ const [marksRes,albumsRes,cardsRes]=await Promise.all([
+  supabaseClient.from('pokemon_marks').select('pokemon_key').eq('user_id',user.id),
+  supabaseClient.from('albums').select('*').eq('user_id',user.id),
+  supabaseClient.from('album_cards').select('*').eq('user_id',user.id)
+ ]);
+ for(const r of [marksRes,albumsRes,cardsRes])if(r.error)throw r.error;
+ const hasRemote=marksRes.data.length+albumsRes.data.length+cardsRes.data.length>0;
+ const owner=localStorage.getItem(LOCAL_OWNER_KEY);
+ if(!hasRemote && localHasCollection() && (!owner||owner===user.id)){
+  const choice=await Swal.fire({title:'Importar sua coleção atual?',text:'Encontramos marcações e/ou cartas salvas neste navegador. Deseja copiá-las para sua conta na nuvem?',icon:'question',showCancelButton:true,confirmButtonText:'Importar coleção',cancelButtonText:'Começar vazia',reverseButtons:true,background:'#242131',color:'#f5f1ff',confirmButtonColor:'#8b6bd6',cancelButtonColor:'#514b61'});
+  if(choice.isConfirmed){await persistCloudSnapshot(user.id,{marks:[...manualOwned],albums:albumCollections,cards:albumCards});localStorage.setItem(LOCAL_OWNER_KEY,user.id);return}
+ }
+ if(hasRemote){
+  manualOwned=new Set(marksRes.data.map(x=>x.pokemon_key));
+  albumCollections=albumsRes.data.map(a=>({id:a.id,name:a.name,createdAt:Number(a.created_at)||Date.now()}));
+  albumCards=cardsRes.data.map(c=>({key:c.key,id:c.id,name:c.name,image:c.image||'',language:c.language||'en',pokemonKey:c.pokemon_key||'',pokemonName:c.pokemon_name||'',dexId:c.dex_id,collectionId:c.collection_id||'',setId:c.set_id||'',localId:c.local_id||'',setName:c.set_name||'',addedAt:Number(c.added_at)||Date.now()}));
+ }else if(owner!==user.id){manualOwned=new Set();albumCollections=[];albumCards=[]}
+ localStorage.setItem(LOCAL_OWNER_KEY,user.id);persistLocal();
+}
+async function activateUser(user){
+ if(activeUserId===user.id&&dataReady)return;
+ activeUserId=user.id;currentUser=user;dataReady=false;$('saveStatus').textContent='☁ Carregando sua coleção...';
+ try{await loadCloudCollection(user);dataReady=true;$('authGate').hidden=true;$('signOutBtn').hidden=false;$('saveStatus').textContent='☁ Coleção sincronizada';refreshCollectionControls();renderAlbum();render();updateStats()}
+ catch(err){console.error(err);currentUser=null;activeUserId=null;$('authError').textContent='Não foi possível carregar o banco: '+(err.message||'erro desconhecido');$('authGate').hidden=false}
+}
+function setAuthMode(mode){authMode=mode;$('authTitle').textContent=mode==='login'?'Entrar na Ghost Dex':'Criar sua conta';$('authDescription').textContent=mode==='login'?'Entre na sua conta para acessar sua coleção em qualquer dispositivo.':'Crie uma conta para guardar sua coleção na nuvem.';$('authSubmit').textContent=mode==='login'?'Entrar':'Criar conta';$('authSwitch').textContent=mode==='login'?'Ainda não tem conta? Criar cadastro':'Já tem conta? Entrar';$('authPassword').autocomplete=mode==='login'?'current-password':'new-password';$('authError').textContent=''}
+async function initAuth(){
+ $('authSwitch').addEventListener('click',()=>setAuthMode(authMode==='login'?'signup':'login'));
+ $('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('authSubmit').disabled=true;$('authSubmit').textContent='Aguarde...';$('authError').textContent='';
+  const email=$('authEmail').value.trim(),password=$('authPassword').value;
+  try{
+   const result=authMode==='login'?await supabaseClient.auth.signInWithPassword({email,password}):await supabaseClient.auth.signUp({email,password});
+   if(result.error)throw result.error;
+   if(authMode==='signup'&&!result.data.session){$('authError').textContent='Cadastro criado! Confira seu e-mail para confirmar a conta e depois entre.'}
+   else if(result.data.user)await activateUser(result.data.user);
+  }catch(err){$('authError').textContent=err.message||'Não foi possível autenticar.'}
+  finally{$('authSubmit').disabled=false;$('authSubmit').textContent=authMode==='login'?'Entrar':'Criar conta'}
+ });
+ $('signOutBtn').addEventListener('click',async()=>{await supabaseClient.auth.signOut();});
+ supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(session?.user){setTimeout(()=>activateUser(session.user),0)}
+  else if(event==='SIGNED_OUT'){currentUser=null;activeUserId=null;dataReady=false;$('authGate').hidden=false;$('signOutBtn').hidden=true;$('saveStatus').textContent='Entre para sincronizar sua coleção'}
+ });
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error){$('authError').textContent=error.message;return}
+ if(data.session?.user)await activateUser(data.session.user);
+ else $('authGate').hidden=false;
+}
+
 function ensureAlbumMigration(){if(albumCards.length&&!albumCollections.length){albumCollections=[{id:'album-default',name:'Meu álbum',createdAt:Date.now()}];albumCards.forEach(c=>c.collectionId='album-default');save()}else{albumCards.forEach(c=>{if(!c.collectionId&&albumCollections[0])c.collectionId=albumCollections[0].id})}}
 ensureAlbumMigration();
 function albumHasPokemon(key){return albumCards.some(c=>c.pokemonKey===key)}
@@ -289,7 +387,7 @@ function renderAlbum(){
  $('albumGrid').querySelectorAll('[data-album-image]').forEach(img=>{img.addEventListener('error',()=>{if(!img.dataset.fallbackTried){img.dataset.fallbackTried='1';img.src=img.src.replace(/\\.webp$/i,'.png')}else{const ph=document.createElement('div');ph.className='card-no-image';ph.textContent='Imagem ainda não cadastrada';img.replaceWith(ph)}});img.addEventListener('click',()=>openZoom(img.dataset.zoomSrc,img.dataset.zoomCaption))});
  updateStats();
 }
-[search,status,generation].forEach(el=>el.addEventListener('input',render));document.querySelectorAll('[data-shiny]').forEach(b=>b.addEventListener('click',()=>{showShiny=b.dataset.shiny==='true';document.querySelectorAll('[data-shiny]').forEach(x=>x.classList.toggle('active',x===b));render()}));document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));$('albumSearch').addEventListener('input',renderAlbum);$('albumLanguage').addEventListener('change',renderAlbum);$('albumCollection').addEventListener('change',renderAlbum);$('newAlbumBtn').addEventListener('click',async()=>{const result=await Swal.fire({title:'Novo álbum',input:'text',inputLabel:'Qual será o nome do novo álbum?',inputPlaceholder:'Ex.: Cartas favoritas',showCancelButton:true,confirmButtonText:'Criar álbum',cancelButtonText:'Cancelar',reverseButtons:true,background:'#242131',color:'#f5f1ff',confirmButtonColor:'#8b6bd6',cancelButtonColor:'#514b61',inputValidator:value=>!value.trim()?'Digite um nome para o álbum.':undefined});const name=result.isConfirmed?result.value.trim():'';if(name&&createAlbum(name)){$('albumCollection').value=albumCollections[albumCollections.length-1].id;renderAlbum()}});$('deleteAlbumBtn').addEventListener('click',async()=>{const id=$('albumCollection').value;if(id==='all'){await showAlert('Selecione um álbum','Selecione um álbum específico antes de apagá-lo.');return}const album=albumCollections.find(a=>a.id===id);if(!album)return;if(!await showConfirm('Apagar álbum?',`Apagar o álbum \"${album.name}\" e as cartas guardadas nele?`,'Apagar'))return;albumCollections=albumCollections.filter(a=>a.id!==id);albumCards=albumCards.filter(c=>c.collectionId!==id);save();$('albumCollection').value='all';renderAlbum();render();updateStats()});$('pickerClose').addEventListener('click',closeAlbumPicker);$('pickerCancel').addEventListener('click',closeAlbumPicker);$('pickerConfirm').addEventListener('click',confirmAlbumPicker);$('albumPicker').addEventListener('click',e=>{if(e.target===$('albumPicker'))closeAlbumPicker()});$('zoomClose').addEventListener('click',closeZoom);$('cardZoom').addEventListener('click',e=>{if(e.target===$('cardZoom'))closeZoom()});$('modalClose').addEventListener('click',closeModal);$('pokemonModal').addEventListener('click',e=>{if(e.target===$('pokemonModal'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeZoom();closeAlbumPicker();closeModal()}});$('reset').addEventListener('click',async()=>{if(await showConfirm('Limpar marcações?', 'Apagar todas as marcações manuais da Pokédex? As cartas e os álbuns serão preservados.','Apagar marcações')){manualOwned.clear();save();render();updateStats()}});makeTypeButtons();updateStats();loadCatalog();
+[search,status,generation].forEach(el=>el.addEventListener('input',render));document.querySelectorAll('[data-shiny]').forEach(b=>b.addEventListener('click',()=>{showShiny=b.dataset.shiny==='true';document.querySelectorAll('[data-shiny]').forEach(x=>x.classList.toggle('active',x===b));render()}));document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));$('albumSearch').addEventListener('input',renderAlbum);$('albumLanguage').addEventListener('change',renderAlbum);$('albumCollection').addEventListener('change',renderAlbum);$('newAlbumBtn').addEventListener('click',async()=>{const result=await Swal.fire({title:'Novo álbum',input:'text',inputLabel:'Qual será o nome do novo álbum?',inputPlaceholder:'Ex.: Cartas favoritas',showCancelButton:true,confirmButtonText:'Criar álbum',cancelButtonText:'Cancelar',reverseButtons:true,background:'#242131',color:'#f5f1ff',confirmButtonColor:'#8b6bd6',cancelButtonColor:'#514b61',inputValidator:value=>!value.trim()?'Digite um nome para o álbum.':undefined});const name=result.isConfirmed?result.value.trim():'';if(name&&createAlbum(name)){$('albumCollection').value=albumCollections[albumCollections.length-1].id;renderAlbum()}});$('deleteAlbumBtn').addEventListener('click',async()=>{const id=$('albumCollection').value;if(id==='all'){await showAlert('Selecione um álbum','Selecione um álbum específico antes de apagá-lo.');return}const album=albumCollections.find(a=>a.id===id);if(!album)return;if(!await showConfirm('Apagar álbum?',`Apagar o álbum \"${album.name}\" e as cartas guardadas nele?`,'Apagar'))return;albumCollections=albumCollections.filter(a=>a.id!==id);albumCards=albumCards.filter(c=>c.collectionId!==id);save();$('albumCollection').value='all';renderAlbum();render();updateStats()});$('pickerClose').addEventListener('click',closeAlbumPicker);$('pickerCancel').addEventListener('click',closeAlbumPicker);$('pickerConfirm').addEventListener('click',confirmAlbumPicker);$('albumPicker').addEventListener('click',e=>{if(e.target===$('albumPicker'))closeAlbumPicker()});$('zoomClose').addEventListener('click',closeZoom);$('cardZoom').addEventListener('click',e=>{if(e.target===$('cardZoom'))closeZoom()});$('modalClose').addEventListener('click',closeModal);$('pokemonModal').addEventListener('click',e=>{if(e.target===$('pokemonModal'))closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeZoom();closeAlbumPicker();closeModal()}});$('reset').addEventListener('click',async()=>{if(await showConfirm('Limpar marcações?', 'Apagar todas as marcações manuais da Pokédex? As cartas e os álbuns serão preservados.','Apagar marcações')){manualOwned.clear();save();render();updateStats()}});makeTypeButtons();updateStats();initAuth();loadCatalog();
 </script>
 </body>
 </html>
