@@ -536,7 +536,7 @@ button:focus-visible,[role="button"]:focus-visible{
  <div class="home-search-heading"><div><div class="eyebrow">BUSCA RÁPIDA</div><h3>Encontre uma carta.</h3><p>Pesquise pelo Pokémon ou pela numeração, como 002/69.</p></div></div>
  <div class="home-search-controls"><input id="homeCardSearch" type="search" placeholder="Nome da carta ou número (ex.: 002/69)" autocomplete="off"><select id="homeCardSearchLanguage" class="home-search-language" aria-label="Idioma das cartas"><option value="all">Todos os idiomas</option><option value="en">Inglês</option><option value="ja">Japonês</option><option value="zh-tw">Chinês tradicional</option><option value="zh-cn">Chinês simplificado</option><option value="pt">Português</option><option value="pt-br">Português (Brasil)</option><option value="fr">Francês</option><option value="de">Alemão</option><option value="es">Espanhol</option><option value="es-mx">Espanhol (México)</option><option value="it">Italiano</option><option value="ko">Coreano</option><option value="id">Indonésio</option><option value="th">Tailandês</option></select></div>
  <div id="homeCardSearchStatus" class="home-search-status" aria-live="polite"></div><div id="homeCardSearchResults" class="home-card-search-results"></div><div id="homeSearchPagination" class="home-search-pagination"></div>
-</section><div class="home-version">Versão 1.1.2 <span>·</span> Atualizado em 30/12/2026</div></section>
+</section><div class="home-version">Versão 1.1.3 <span>·</span> Atualizado em 30/12/2026</div></section>
 <nav class="main-nav home-hidden" id="mainNav" aria-label="Menu principal">
   <button class="nav-btn" data-view="homeView">⌂ Início</button>
   <button class="nav-btn active" data-view="dexView"><img class="nav-mimikyu" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt=""> Pokédex</button>
@@ -884,7 +884,7 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
   const totalMatches=cards.length,shown=cards.slice((page-1)*pageSize,page*pageSize);
   if(!totalMatches){status.textContent='Nenhuma carta encontrada nos idiomas consultados. Tente outro idioma ou confira a numeração.';return}
   if(!shown.length){status.textContent='Você chegou ao fim dos resultados.';return}
-  const enriched=await Promise.all(shown.map(c=>enrichCardSet(c,c.language)));
+  const enriched=shown;
   if(token!==homeSearchToken)return;
   status.textContent='Encontrada(s) '+totalMatches+' carta(s) · Página '+page+'.';window.homeSearchHasNext=page*pageSize<totalMatches;
   holder.innerHTML=enriched.map((c,i)=>{const lang=c.language||'en',img=cardImage(c,lang),set=c.set?.name||c.id.slice(0,c.id.lastIndexOf('-'));return '<article class="home-search-result"><div class="home-search-art"><img src="'+escapeHTML(img||'')+'" alt="'+escapeHTML(c.name)+'" loading="lazy"><button type="button" class="home-search-detail-overlay" data-home-detail="'+i+'">Ver detalhes</button></div><div class="home-search-result-copy"><strong>'+escapeHTML(c.name)+'</strong><small>'+escapeHTML(set)+' · Nº '+escapeHTML(c.localId||'—')+(c.set?.cardCount?.official||c.set?.cardCount?.total?'/'+escapeHTML(String(c.set.cardCount.official||c.set.cardCount.total)):'')+'</small><small class="home-search-language-label">Idioma: '+escapeHTML(homeLanguageLabel(lang))+'</small><div class="home-search-result-actions"><button type="button" data-home-mark="'+i+'">Marcar Pokémon</button><button type="button" class="secondary" data-home-add="'+i+'">'+(ids.collectionId?'Salvar neste álbum':'Adicionar a álbum')+'</button></div></div></article>'}).join('');
@@ -1036,7 +1036,8 @@ async function renderModalCards(p){
  const numberQuery=query.match(/^0*([0-9]+)(?:\s*\/\s*0*([0-9]+))?$/);
  let cardsForSearch=currentCards;
  if(numberQuery?.[2]){
-  cardsForSearch=await Promise.all(currentCards.map(c=>enrichCardSet(c,c.language||currentLanguage)));
+  const candidates=currentCards.filter(c=>normalizeCardNumber(c.localId||c.id.slice(c.id.lastIndexOf('-')+1))===normalizeCardNumber(numberQuery[1]));
+  cardsForSearch=await Promise.all(candidates.map(c=>enrichCardSet(c,c.language||currentLanguage)));
  }
  const filteredCards=cardsForSearch.filter(c=>{
   if(!query)return true;
@@ -1054,7 +1055,7 @@ async function renderModalCards(p){
  if(!filteredCards.length){holder.innerHTML='<div class="empty">Nenhuma carta corresponde à sua busca. Tente outro nome, coleção ou número.</div>';return}
  const totalPages=Math.max(1,Math.ceil(filteredCards.length/CARD_PAGE_SIZE));currentCardPage=Math.min(Math.max(1,currentCardPage),totalPages);
  const start=(currentCardPage-1)*CARD_PAGE_SIZE,pageCards=filteredCards.slice(start,start+CARD_PAGE_SIZE);
- const displayCards=await Promise.all(pageCards.map(c=>enrichCardSet(c,c.language||currentLanguage)));
+ const displayCards=pageCards;
  if(holder!==$('tcgCards'))return;
  holder.innerHTML='<div class="tcg-card-grid">'+displayCards.map(card=>{
   const cardLang=card.language||currentLanguage,added=isInAlbum(cardLang,card.id),img=cardImage(card,cardLang),fallbacks=cardImageFallbacks(card,cardLang),setName=card.set?.name||card.id.slice(0,card.id.lastIndexOf('-')),localId=card.localId||card.id.slice(card.id.lastIndexOf('-')+1),total=card.set?.cardCount?.official||card.set?.cardCount?.total||'',zoom=card.image?card.image+'/high.webp':(fallbackCardBase(card,cardLang)?fallbackCardBase(card,cardLang)+'/high.webp':'');
