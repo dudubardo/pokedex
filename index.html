@@ -1498,12 +1498,13 @@ function renderHomeFavoriteAlbum(){
  $('homeFavoritePageInfo').textContent=capacity+' espaços por página';
  $('homeFavoritePageLabel').textContent='Páginas '+(homeFavoriteSpreadIndex*2+1)+'–'+Math.min(homeFavoriteSpreadIndex*2+2,pages)+' de '+pages;
  $('homeFavoritePrev').disabled=homeFavoriteSpreadIndex===0;$('homeFavoriteNext').disabled=homeFavoriteSpreadIndex>=spreads-1;
+ const favCustom=albumCustomization(album),favStamp=stampStyle(favCustom.stampType,favCustom.stampIndex);
  $('homeFavoriteSpread').innerHTML=[0,1].map(offset=>{
   const page=homeFavoriteSpreadIndex*2+offset;if(page>=pages&&page>0)return '';let pockets='';
   for(let slot=0;slot<capacity;slot++){
    const position=page*capacity+slot,c=allCards.find(x=>x.position===position);
    if(!c){pockets+='<div class="binder-pocket"><div class="binder-empty"><small><strong>Espaço livre</strong></small></div></div>';continue}
-   const favCustom=albumCustomization(album),favSleeve=sleeveChoice(favCustom.sleeveId),favStamp=stampStyle(favCustom.stampType,favCustom.stampIndex);const base=c.image||'',img=base?base+'/low.webp':'',setName=c.setName||c.setId||'Coleção não identificada',localId=c.localId||c.id.slice(c.id.lastIndexOf('-')+1);
+   const favSleeve=sleeveChoice(favCustom.sleeveId);const base=c.image||'',img=base?base+'/low.webp':'',setName=c.setName||c.setId||'Coleção não identificada',localId=c.localId||c.id.slice(c.id.lastIndexOf('-')+1);
    pockets+=`<div class="binder-pocket"><article class="binder-pocket-card">${img?`<div class="binder-card-sleeve" style="--sleeve-color:${escapeHTML(favSleeve.color)};--sleeve-shadow:${escapeHTML(favSleeve.shadow)}"><img loading="lazy" data-home-favorite-image data-zoom-src="${escapeHTML(base+'/high.webp')}" data-zoom-caption="${escapeHTML(c.name+' · '+setName+' · '+localId)}" src="${escapeHTML(img)}" alt="${escapeHTML(c.name)}"></div>`:'<div class="card-no-image">Imagem indisponível</div>'}<strong>${escapeHTML(c.name)}</strong><small>${escapeHTML(c.pokemonName||'')}</small><small>${escapeHTML(setName)} · Nº ${escapeHTML(localId)} · ${langName(c.language)}</small></article></div>`;
   }
   return `<section class="binder-page"><div class="binder-page-label" style="--stamp-color:${favStamp.color};--stamp-pattern:${favStamp.pattern}">Página ${page+1}</div><div class="binder-pocket-grid" style="--binder-cols:${dims.cols};--binder-title-size:${dims.cols===2?18:dims.cols===3?15:12}px;--binder-small-size:${dims.cols===2?14:dims.cols===3?12:10}px;--binder-action-size:${dims.cols===2?14:dims.cols===3?12:10}px">${pockets}</div></section>`;
