@@ -536,7 +536,7 @@ button:focus-visible,[role="button"]:focus-visible{
  <div class="home-search-heading"><div><div class="eyebrow">BUSCA RÁPIDA</div><h3>Encontre uma carta.</h3><p>Pesquise pelo Pokémon ou pela numeração, como 002/69.</p></div></div>
  <div class="home-search-controls"><input id="homeCardSearch" type="search" placeholder="Nome da carta ou número (ex.: 002/69)" autocomplete="off"><select id="homeCardSearchLanguage" class="home-search-language" aria-label="Idioma das cartas"><option value="all">Todos os idiomas</option><option value="en">Inglês</option><option value="ja">Japonês</option><option value="zh-tw">Chinês tradicional</option><option value="zh-cn">Chinês simplificado</option><option value="pt">Português</option><option value="pt-br">Português (Brasil)</option><option value="fr">Francês</option><option value="de">Alemão</option><option value="es">Espanhol</option><option value="es-mx">Espanhol (México)</option><option value="it">Italiano</option><option value="ko">Coreano</option><option value="id">Indonésio</option><option value="th">Tailandês</option></select></div>
  <div id="homeCardSearchStatus" class="home-search-status" aria-live="polite"></div><div id="homeCardSearchResults" class="home-card-search-results"></div><div id="homeSearchPagination" class="home-search-pagination"></div>
-</section><div class="home-version">Versão 1.2.0 <span>·</span> Atualizado em 30/12/2026</div></section>
+</section><div class="home-version">Versão 1.2.1 <span>·</span> Atualizado em 30/12/2026</div></section>
 <nav class="main-nav home-hidden" id="mainNav" aria-label="Menu principal">
   <button class="nav-btn" data-view="homeView">⌂ Início</button>
   <button class="nav-btn active" data-view="dexView"><img class="nav-mimikyu" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt=""> Pokédex</button>
@@ -871,51 +871,77 @@ function homeLanguageLabel(lang){
  return labels[lang]||String(lang||'').toUpperCase();
 }
 
-async function warmHomeSearchLanguages(languages,query,numberMatch,exactNumber,dexIds,pagesToFetch,apiPageSize,token,page,ui){
+async function fetchHomeSearchLanguage(lang,query,numberMatch,dexIds,pagesToFetch,apiPageSize){
  const filter=numberMatch?'localId='+encodeURIComponent(String(Number(numberMatch[1]))):'name='+encodeURIComponent(query);
- let index=0;
- async function worker(){while(index<languages.length){const lang=languages[index++];try{if(dexIds.length){await Promise.all(dexIds.map(dex=>Promise.all(Array.from({length:pagesToFetch},(_,i)=>fetchHomeSearchPage(lang,'dexId=eq:'+dex,i+1,apiPageSize)))))}else{await Promise.all(Array.from({length:pagesToFetch},(_,i)=>fetchHomeSearchPage(lang,filter,i+1,apiPageSize)))}}catch(error){console.warn('Falha ao consultar idioma adicional '+lang,error)}}}
- await Promise.all(Array.from({length:3},worker));
- if(token===homeSearchToken)await searchHomeCards(page,token,ui,true);
+ if(dexIds.length){
+  const batches=await Promise.all(dexIds.map(async dex=>{
+   const parts=await Promise.all(Array.from({length:pagesToFetch},(_,i)=>fetchHomeSearchPage(lang,'dexId=eq:'+dex,i+1,apiPageSize)));
+   return parts.flat();
+  }));
+  return batches.flat();
+ }
+ const parts=await Promise.all(Array.from({length:pagesToFetch},(_,i)=>fetchHomeSearchPage(lang,filter,i+1,apiPageSize)));
+ return parts.flat();
 }
-async function searchHomeCards(page=1,existingToken=null,ui=null,backgroundPass=false){
+async function searchHomeCards(page=1,existingToken=null,ui=null){
  const ids=ui||{input:'homeCardSearch',holder:'homeCardSearchResults',status:'homeCardSearchStatus',pagination:'homeSearchPagination',language:'homeCardSearchLanguage',collectionId:null};
  const input=$(ids.input),holder=$(ids.holder),status=$(ids.status),pagination=$(ids.pagination),languageSelect=$(ids.language),query=input?.value.trim()||'';
  const token=existingToken??++homeSearchToken,pageSize=24;
  if(!query){holder.innerHTML='';pagination.innerHTML='';status.textContent='Digite o nome de um Pokémon ou uma numeração para começar.';return}
- const selectedLanguage=languageSelect?.value||'all',allLanguages=selectedLanguage==='all',languages=allLanguages&&!backgroundPass?['en']:selectedLanguage==='all'?CARD_LANGUAGES:[selectedLanguage];
- const numberMatch=query.match(/^0*([0-9]+)(?:\s*\/\s*0*([0-9]+))?$/),exactNumber=Boolean(numberMatch?.[2]);
- status.textContent=selectedLanguage==='all'?'Consultando vários idiomas...':'Consultando o catálogo em '+homeLanguageLabel(selectedLanguage)+'...';
- holder.innerHTML='';pagination.innerHTML='';
+ const selectedLanguage=languageSelect?.value||'all',allLanguages=selectedLanguage==='all';
+ const languages=allLanguages?CARD_LANGUAGES:[selectedLanguage];
+ const numberMatch=query.match(/^0*([0-9]+)(?:\\s*\\/\\s*0*([0-9]+))?$/),exactNumber=Boolean(numberMatch?.[2]);
+ const apiPageSize=exactNumber?250:pageSize,pagesToFetch=exactNumber?1:page;
+ status.textContent=allLanguages?'Buscando cartas em inglês...':'Consultando o catálogo em '+homeLanguageLabel(selectedLanguage)+'...';
+ pagination.innerHTML='';
  try{
   const normalizedQuery=query.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
   const matchingPokemon=numberMatch?[]:catalog.filter(p=>[p.nameDisplay,titleName(String(p.name||'').split('-')[0]),p.name,p.label].some(value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()===normalizedQuery));
   const dexIds=[...new Set(matchingPokemon.map(p=>Number(p.dexId||p.id)).filter(Boolean))];
-  const apiPageSize=exactNumber?250:pageSize;
-  const pagesToFetch=exactNumber?1:page;
-  const responses=await Promise.all(languages.map(async lang=>{
-   try{
-    if(dexIds.length){
-     const batches=await Promise.all(dexIds.map(async dex=>{
-      const parts=await Promise.all(Array.from({length:pagesToFetch},(_,i)=>fetchHomeSearchPage(lang,'dexId=eq:'+dex,i+1,apiPageSize)));
-      return parts.flat();
-     }));
-     return batches.flat();
-    }
-    const filter=numberMatch?'localId='+encodeURIComponent(String(Number(numberMatch[1]))):'name='+encodeURIComponent(query);
-    const parts=await Promise.all(Array.from({length:pagesToFetch},(_,i)=>fetchHomeSearchPage(lang,filter,i+1,apiPageSize)));
-    return parts.flat();
-   }catch(e){console.warn('Falha na busca TCGdex '+lang,e);return []}
-  }));
-  let cards=responses.flat();
+  const firstLanguage=allLanguages?'en':languages[0];
+  let cards=await fetchHomeSearchLanguage(firstLanguage,query,numberMatch,dexIds,pagesToFetch,apiPageSize);
   if(token!==homeSearchToken)return;
-  if(exactNumber){cards=cards.filter(c=>normalizeHomeNum(c.localId)===normalizeHomeNum(numberMatch[1]));cards=await Promise.all(cards.map(c=>enrichCardSet(c,c.language)));cards=cards.filter(c=>[c.set?.cardCount?.official,c.set?.cardCount?.total].some(total=>total!=null&&normalizeHomeNum(total)===normalizeHomeNum(numberMatch[2])))}else cards.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))||languages.indexOf(a.language)-languages.indexOf(b.language));
+  let consultedLanguages=[firstLanguage];
+  // "Todos" prioriza inglês. Só consulta outros idiomas quando a página solicitada
+  // ainda não tem 24 cartas em inglês (ou quando a busca exata não encontrou nada).
+  if(allLanguages&&(exactNumber?cards.length===0:cards.length<page*pageSize)){
+   for(const lang of CARD_LANGUAGES.filter(code=>code!=='en')){
+    if(token!==homeSearchToken)return;
+    try{
+     const extra=await fetchHomeSearchLanguage(lang,query,numberMatch,dexIds,pagesToFetch,apiPageSize);
+     consultedLanguages.push(lang);
+     cards.push(...extra);
+     if(exactNumber){
+      const exact=cards.filter(c=>normalizeHomeNum(c.localId)===normalizeHomeNum(numberMatch[1]));
+      if(exact.length>=pageSize)break;
+     }else if(cards.length>=page*pageSize)break;
+    }catch(error){console.warn('Falha ao consultar idioma adicional '+lang,error)}
+   }
+  }
+  // Evita duplicatas e mantém inglês no começo, seguido dos idiomas consultados.
+  const unique=new Map();
+  for(const card of cards){const key=(card.language||firstLanguage)+':'+card.id;if(!unique.has(key))unique.set(key,card)}
+  cards=[...unique.values()];
+  if(exactNumber){
+   cards=cards.filter(c=>normalizeHomeNum(c.localId)===normalizeHomeNum(numberMatch[1]));
+   cards=await Promise.all(cards.map(c=>enrichCardSet(c,c.language)));
+   cards=cards.filter(c=>[c.set?.cardCount?.official,c.set?.cardCount?.total].some(total=>total!=null&&normalizeHomeNum(total)===normalizeHomeNum(numberMatch[2])));
+  }else{
+   const languageOrder=allLanguages?CARD_LANGUAGES:languages;
+   cards.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))||languageOrder.indexOf(a.language)-languageOrder.indexOf(b.language));
+  }
+  if(token!==homeSearchToken)return;
   const totalMatches=cards.length,shown=cards.slice((page-1)*pageSize,page*pageSize);
-  if(!totalMatches){if(allLanguages&&!backgroundPass){status.textContent='Nenhuma carta em inglês até agora. Consultando os demais idiomas...';warmHomeSearchLanguages(CARD_LANGUAGES.filter(lang=>lang!=='en'),query,numberMatch,exactNumber,dexIds,pagesToFetch,apiPageSize,token,page,ui).catch(error=>console.warn('Busca multilíngue em segundo plano',error));return}status.textContent='Nenhuma carta encontrada nos idiomas consultados. Tente outro idioma ou confira a numeração.';return}
-  if(!shown.length){status.textContent='Você chegou ao fim dos resultados.';return}
+  if(!shown.length){
+   status.textContent=allLanguages&&consultedLanguages.length===1?'Nenhuma carta em inglês nesta página. Não encontrei cartas adicionais nos outros idiomas.':'Você chegou ao fim dos resultados.';
+   holder.innerHTML='';
+   return;
+  }
   const enriched=shown;
-  if(token!==homeSearchToken)return;
-  window.homeSearchHasNext=exactNumber?false:responses.some(rows=>rows.length>=page*pageSize);status.textContent='Encontrada(s) '+totalMatches+' carta(s) consultada(s) · Página '+page+'.';
+  window.homeSearchHasNext=!exactNumber&&(cards.length>page*pageSize||cards.length>=page*pageSize);
+  status.textContent=allLanguages
+   ?'Página '+page+' · '+(consultedLanguages.length===1?'Exibindo resultados em inglês.':'Inglês e '+(consultedLanguages.length-1)+' idioma(s) adicional(is) consultado(s).')
+   :'Encontrada(s) '+totalMatches+' carta(s) em '+homeLanguageLabel(selectedLanguage)+' · Página '+page+'.';
   holder.innerHTML=enriched.map((c,i)=>{const lang=c.language||'en',img=cardImage(c,lang),set=c.set?.name||c.id.slice(0,c.id.lastIndexOf('-'));return '<article class="home-search-result"><div class="home-search-art"><img '+(img?'src="'+escapeHTML(img)+'"':'data-card-pending="true"')+' alt="'+escapeHTML(c.name)+'" loading="lazy"><button type="button" class="home-search-detail-overlay" data-home-detail="'+i+'">Ver detalhes</button></div><div class="home-search-result-copy"><strong>'+escapeHTML(c.name)+'</strong><small>'+escapeHTML(set)+' · Nº '+escapeHTML(c.localId||'—')+(c.set?.cardCount?.official||c.set?.cardCount?.total?'/'+escapeHTML(String(c.set.cardCount.official||c.set.cardCount.total)):'')+'</small><small class="home-search-language-label">Idioma: '+escapeHTML(homeLanguageLabel(lang))+'</small><div class="home-search-result-actions"><button type="button" data-home-mark="'+i+'">Marcar Pokémon</button><button type="button" class="secondary" data-home-add="'+i+'">'+(ids.collectionId?'Salvar neste álbum':'Adicionar a álbum')+'</button></div></div></article>'}).join('');
   holder.querySelectorAll('[data-home-detail]').forEach(b=>b.addEventListener('click',()=>openCardDetail(enriched[Number(b.dataset.homeDetail)])));
   holder.querySelectorAll('.home-search-result img').forEach((img,i)=>{img.title='Clique para ver os detalhes da carta';img.dataset.fallbacks=cardImageFallbacks(enriched[i],enriched[i].language||'en').join('|');bindCardImageFallback(img);img.addEventListener('click',()=>openCardDetail(enriched[i]));if(img.dataset.cardPending==='true'){fetchFullCard(enriched[i]).then(detail=>{if(!img.isConnected)return;const base=normalizeCardImageBase(detail?.image);if(base){img.src=base+'/low.webp';img.dataset.fallbacks=[base+'/high.webp',base+'/low.png',base+'/high.png'].join('|')}else{img.replaceWith(Object.assign(document.createElement('div'),{className:'card-no-image',textContent:'Imagem ainda não cadastrada'}))}})}});
@@ -923,7 +949,6 @@ async function searchHomeCards(page=1,existingToken=null,ui=null,backgroundPass=
   holder.querySelectorAll('[data-home-add]').forEach(b=>b.addEventListener('click',async()=>{b.disabled=true;try{const card=enriched[Number(b.dataset.homeAdd)],p=await resolveHomeCardPokemon(card);if(!p){await showAlert('Pokémon não identificado','Não consegui relacionar esta carta a uma entrada da Pokédex.');return}if(ids.collectionId){saveCardToAlbum(card,p,ids.collectionId);showSaveToast()}else openAlbumPicker(card,p)}catch(e){await showAlert('Não foi possível adicionar',e.message)}finally{b.disabled=false}}));
   pagination.innerHTML=(page>1?'<button type="button" id="'+(ids.collectionId?'albumSearchPrev':'homeSearchPrev')+'">← Anterior</button>':'')+'<span>Página '+page+'</span>'+(window.homeSearchHasNext?'<button type="button" id="'+(ids.collectionId?'albumSearchNext':'homeSearchNext')+'">Próxima →</button>':'');
   const next=$(ids.collectionId?'albumSearchNext':'homeSearchNext'),prev=$(ids.collectionId?'albumSearchPrev':'homeSearchPrev');const scrollSearchTop=()=>status?.scrollIntoView({behavior:'smooth',block:'start'});if(next)next.addEventListener('click',async()=>{await searchHomeCards(page+1,token,ui);scrollSearchTop()});if(prev)prev.addEventListener('click',async()=>{await searchHomeCards(page-1,token,ui);scrollSearchTop()});
-  if(allLanguages&&!backgroundPass){status.textContent='Exibindo resultados em inglês. Buscando outros idiomas em segundo plano...';warmHomeSearchLanguages(CARD_LANGUAGES.filter(lang=>lang!=='en'),query,numberMatch,exactNumber,dexIds,pagesToFetch,apiPageSize,token,page,ui).catch(error=>console.warn('Busca multilíngue em segundo plano',error));}
  }catch(error){if(token!==homeSearchToken)return;status.textContent='Não foi possível buscar as cartas agora: '+error.message}
 }
 function normalizeHomeNum(value){return String(value||'').replace(/^0+(?=\d)/,'').replace(/\s/g,'')}
