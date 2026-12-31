@@ -1274,7 +1274,7 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
    cards=languages.flatMap(lang=>resultsByLanguage.get(lang)||[]);
   }else{
    const lang=languages[0];
-   cards=await fetchHomeSearchLanguage(lang,query,numberMatch,dexIds,pagesToFetch,apiPageSize);
+   cards=await fetchHomeSearchLanguage(lang,query,numberMatch,promoMatch,dexIds,pagesToFetch,apiPageSize);
    consultedLanguages=[lang];
   }
   // Evita duplicatas. Em busca por numeração, a mesma carta pode aparecer em vários
