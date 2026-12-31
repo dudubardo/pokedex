@@ -724,7 +724,52 @@ button:focus-visible,[role="button"]:focus-visible{
 .home-favorite-album .binder-spread{margin-top:10px}
 .home-favorite-album .binder-pocket-actions{display:none}
 @media(max-width:700px){.home-favorite-album{padding:15px;margin:24px 0}.home-favorite-heading{align-items:flex-start;flex-direction:column}.home-favorite-heading .modal-action{width:100%}}
-</style></head>
+</style>
+<style id="binder-pocket-ux-polish">
+/* Acabamento dos bolsos: mais respiro, centralização e efeito sutil de plástico. */
+.binder-pocket{
+  padding:7px 5px 5px;
+  border:1px solid rgba(190,170,220,.38);
+  background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(18,16,27,.22) 42%,rgba(255,255,255,.025));
+  box-shadow:inset 0 1px 3px rgba(255,255,255,.09),inset 0 -3px 8px rgba(0,0,0,.24),0 1px 3px rgba(0,0,0,.18);
+}
+.binder-pocket-card{
+  justify-content:flex-start;
+  gap:4px;
+  padding-top:3px;
+}
+.binder-pocket-card img{
+  display:block;
+  width:88%;
+  height:58%;
+  max-height:58%;
+  flex:0 1 58%;
+  margin:5px auto 2px;
+  border:1px solid rgba(220,210,240,.28);
+  border-radius:6px;
+  box-shadow:0 2px 7px rgba(0,0,0,.24),0 0 0 2px rgba(255,255,255,.025);
+  object-fit:contain;
+}
+.binder-pocket-card strong,
+.binder-pocket-card small{
+  width:100%;
+  text-align:center;
+}
+.binder-empty{
+  padding:8px 5px;
+}
+@media(max-width:760px){
+  .binder-pocket{padding:6px 4px 4px}
+  .binder-pocket-card{padding-top:2px;gap:4px}
+  .binder-pocket-card img{width:88%;height:58%;max-height:58%;flex-basis:58%;margin-top:4px}
+}
+@media(max-width:390px){
+  .binder-pocket{padding:5px 3px 3px}
+  .binder-pocket-card img{width:90%;margin-top:3px}
+}
+</style>
+
+</head>
 <body>
 <div id="saveToast" class="save-toast" role="status" aria-live="polite"><span class="toast-check">✓</span><span id="saveToastText">Carta salva no álbum!</span></div>
 <div class="auth-gate" id="authGate">
