@@ -1227,7 +1227,18 @@ function homeLanguageLabel(lang){
 }
 
 async function fetchHomeSearchLanguage(lang,query,numberMatch,promoMatch,dexIds,pagesToFetch,apiPageSize){
- const filter=promoMatch?'id=eq:'+encodeURIComponent(promoMatch[1].toLowerCase()+'-'+promoMatch[2]):numberMatch?'localId='+encodeURIComponent(String(Number(numberMatch[1]))):'name='+encodeURIComponent(query);
+ if(promoMatch){
+  const cardId=promoMatch[1].toLowerCase()+'-'+String(Number(promoMatch[2]));
+  const key=lang+'|promo-card|'+cardId;
+  if(homeSearchPageCache.has(key))return homeSearchPageCache.get(key);
+  const promise=fetch('https://api.tcgdex.net/v2/'+lang+'/cards/'+encodeURIComponent(cardId))
+   .then(async response=>response.ok?await response.json():null)
+   .then(card=>card&&card.id?[{...card,language:lang}]:[])
+   .catch(error=>{homeSearchPageCache.delete(key);throw error});
+  homeSearchPageCache.set(key,promise);
+  return promise;
+ }
+ const filter=numberMatch?'localId='+encodeURIComponent(String(Number(numberMatch[1]))):'name='+encodeURIComponent(query);
  if(dexIds.length){
   const batches=await Promise.all(dexIds.map(async dex=>{
    const parts=await Promise.all(Array.from({length:pagesToFetch},(_,i)=>fetchHomeSearchPage(lang,'dexId=eq:'+dex,i+1,apiPageSize)));
