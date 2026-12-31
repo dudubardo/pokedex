@@ -1173,6 +1173,8 @@ function langName(code){return ({en:'Inglês',fr:'Francês',es:'Espanhol','es-mx
 function fallbackCardBase(card,lang=card.language||currentLanguage){
  const set=card.set||{},setId=set.id||card.id?.slice(0,card.id.lastIndexOf('-')),rawLocal=card.localId||card.id?.slice(card.id.lastIndexOf('-')+1);
  let serieId=set.serie?.id||set.serieId||set.serie?.name?.toLowerCase();
+ // MEP Black Star Promos não possui campo image no manifesto da TCGdex, mas os arquivos existem no CDN em /en/me/mep/{número}.
+ if(String(setId||'').toLowerCase()==='mep')serieId='me';
  // A TCGdex deixou de indexar algumas séries japonesas no datas.json,
  // embora os arquivos continuem no CDN usando estas pastas.
  if(lang==='ja'&&setId){if(/^SM/i.test(setId))serieId='SM';else if(/^SV/i.test(setId))serieId='SV';else if(/^M/i.test(setId))serieId='M';else if(/^S/i.test(setId))serieId='S'}
