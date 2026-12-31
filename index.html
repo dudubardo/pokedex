@@ -511,6 +511,61 @@ button:focus-visible,[role="button"]:focus-visible{
 @media(hover:none),(max-width:600px){.home-search-art{width:92px;height:128px}.home-search-detail-overlay{opacity:1;pointer-events:auto;padding:7px 9px;font-size:.7rem}}
 .home-search-language{max-width:190px;min-width:145px;padding:10px 12px;border:1px solid var(--line,rgba(255,255,255,.14));border-radius:10px;background:var(--panel,#24212d);color:inherit;font:inherit}.home-search-result-copy .home-search-language-label{display:inline-block;margin-top:4px;color:var(--muted,#aaa);font-size:.76rem}
 </style>
+<style id="pokedex-collection-card-size">
+/* Cards de Pokédex no mesmo grid dos atalhos da Home */
+.pokedex-collections-panel .album-collections-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  max-width:850px;
+  margin-left:auto;
+  margin-right:auto;
+  gap:18px;
+}
+.pokedex-folder{
+  min-height:190px;
+  gap:20px;
+  padding:22px;
+  border-radius:22px;
+}
+.pokedex-folder-art{
+  flex:0 0 142px;
+  width:142px;
+  height:126px;
+  border-radius:17px;
+}
+.pokedex-folder-art:before{
+  left:12px;
+  right:17px;
+  top:12px;
+  height:75px;
+  border-radius:9px;
+}
+.pokedex-folder-art img{
+  width:49px;
+  height:59px;
+  left:calc(17px + var(--preview-index)*25px);
+  top:19px;
+}
+.pokedex-folder-art:after{
+  left:17px;
+  bottom:10px;
+  width:20px;
+  height:20px;
+  box-shadow:34px 2px 0 -5px #f3b6b5,53px 2px 0 -5px #f3b6b5,72px 2px 0 -5px #f3b6b5;
+}
+.pokedex-folder-empty{top:22px;height:58px;font-size:34px}
+.pokedex-folder-copy strong{font-size:20px;line-height:1.25}
+.pokedex-folder-copy small{font-size:12px}
+@media(max-width:600px){
+  .pokedex-collections-panel .album-collections-grid{grid-template-columns:minmax(0,1fr);max-width:100%}
+  .pokedex-folder{min-height:150px;gap:16px;padding:16px 18px;border-radius:18px}
+  .pokedex-folder-art{flex-basis:122px;width:122px;height:110px}
+  .pokedex-folder-art:before{left:10px;right:14px;top:10px;height:65px}
+  .pokedex-folder-art img{width:42px;height:51px;left:calc(15px + var(--preview-index)*22px);top:16px}
+  .pokedex-folder-art:after{left:14px;bottom:8px;width:17px;height:17px;box-shadow:29px 2px 0 -5px #f3b6b5,46px 2px 0 -5px #f3b6b5,63px 2px 0 -5px #f3b6b5}
+  .pokedex-folder-empty{top:18px;height:50px;font-size:30px}
+  .pokedex-folder-copy strong{font-size:17px;line-height:1.25}
+}
+</style>
 </head>
 <body>
 <div id="saveToast" class="save-toast" role="status" aria-live="polite"><span class="toast-check">✓</span><span id="saveToastText">Carta salva no álbum!</span></div>
@@ -536,7 +591,7 @@ button:focus-visible,[role="button"]:focus-visible{
  <div class="home-search-heading"><div><div class="eyebrow">BUSCA RÁPIDA</div><h3>Encontre uma carta.</h3><p>Pesquise pelo Pokémon ou pela numeração, como 002/69.</p></div></div>
  <div class="home-search-controls"><input id="homeCardSearch" type="search" placeholder="Nome da carta ou número (ex.: 002/69)" autocomplete="off"><select id="homeCardSearchLanguage" class="home-search-language" aria-label="Idioma das cartas"><option value="all">Todos os idiomas</option><option value="en">Inglês</option><option value="ja">Japonês</option><option value="zh-tw">Chinês tradicional</option><option value="zh-cn">Chinês simplificado</option><option value="pt">Português</option><option value="pt-br">Português (Brasil)</option><option value="fr">Francês</option><option value="de">Alemão</option><option value="es">Espanhol</option><option value="es-mx">Espanhol (México)</option><option value="it">Italiano</option><option value="ko">Coreano</option><option value="id">Indonésio</option><option value="th">Tailandês</option></select></div>
  <div id="homeCardSearchStatus" class="home-search-status" aria-live="polite"></div><div id="homeCardSearchResults" class="home-card-search-results"></div><div id="homeSearchPagination" class="home-search-pagination"></div>
-</section><div class="home-version">Versão 1.2.8 <span>·</span> Atualizado em 30/12/2026</div></section>
+</section><div class="home-version">Versão 1.2.9 <span>·</span> Atualizado em 31/12/2026</div></section>
 <nav class="main-nav home-hidden" id="mainNav" aria-label="Menu principal">
   <button class="nav-btn" data-view="homeView">⌂ Início</button>
   <button class="nav-btn active" data-view="dexView"><img class="nav-mimikyu" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt=""> Pokédex</button>
