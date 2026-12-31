@@ -1489,6 +1489,7 @@ function renderHomeFavoriteAlbum(){
  const album=albumCollections.find(a=>a.isFavorite);
  if(!album){section.classList.add('hidden');return}
  section.classList.remove('hidden');
+ const homeCustom=albumCustomization(album);$('homeFavoriteSpread').style.setProperty('--binder-cover','linear-gradient(135deg,'+(homeCustom.binderColor||'#342b45')+',#191722 48%,'+(homeCustom.binderColor||'#342b45')+')');
  const allCards=albumCards.filter(c=>c.collectionId===album.id);ensureAlbumPositions(album.id);
  const dims=albumDimensions(album.layout),capacity=dims.capacity,pages=Math.max(1,Math.ceil(Math.max(allCards.length,1)/capacity)),spreads=Math.ceil(pages/2);
  homeFavoriteSpreadIndex=Math.min(homeFavoriteSpreadIndex,spreads-1);
