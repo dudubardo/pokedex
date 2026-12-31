@@ -803,6 +803,66 @@ button:focus-visible,[role="button"]:focus-visible{
 .customize-actions{display:flex;justify-content:flex-end;gap:9px;position:sticky;bottom:-28px;padding:14px 0 0;background:linear-gradient(0deg,#171520 75%,transparent)}
 @media(max-width:600px){.album-customize-panel{padding:18px}.stamp-options{grid-template-columns:repeat(3,minmax(0,1fr))}.stamp-library-note{font-size:11px;color:#b9a8d6;margin:5px 0 9px;letter-spacing:.4px}.sleeve-options{grid-template-columns:repeat(4,minmax(0,1fr))}.customize-heading h2{font-size:23px}}
 </style>
+
+<style id="mobile-ux-qa">
+/* Mobile UX: evita overflow horizontal e mantém conteúdo dentro dos componentes. */
+@media(max-width:760px){
+ html,body{max-width:100%;overflow-x:hidden}
+ .wrap{width:100%;max-width:100%;min-width:0}
+ .app-view,.app-view>*,#albumView,#dexView{min-width:0;max-width:100%}
+ img,svg,video,canvas{max-width:100%}
+ button,input,select,textarea{max-width:100%;font:inherit}
+ button{line-height:1.25;overflow-wrap:anywhere}
+ .sectionhead,.album-list-heading,.dex-workspace-toolbar,.binder-navigation,.cards-head,.picker-actions,.customize-actions,.modal-actions,.toolbar-actions,.album-card-tools{min-width:0;flex-wrap:wrap}
+ .sectionhead>* ,.album-list-heading>* ,.dex-workspace-toolbar>* ,.binder-navigation>* ,.cards-head>*{min-width:0;max-width:100%}
+ .album-toolbar,.card-search-row,.home-search-controls{min-width:0;max-width:100%}
+ .album-toolbar>* ,.card-search-row>* ,.home-search-controls>*{min-width:0;max-width:100%}
+ .album-toolbar input,.album-toolbar select,.card-search-row input,.home-search-controls input{width:100%;min-width:0}
+ .album-card,.album-folder,.home-card,.home-summary-item,.home-search-result,.tcg-card,.pokedex-folder,.stat,.stats-tile{min-width:0}
+ .album-card strong,.album-card small,.album-folder-copy,.home-card-copy,.home-search-result-copy,.pokedex-folder-copy{min-width:0;overflow-wrap:anywhere}
+ .album-card-tools{justify-content:flex-start}
+ .album-card-tools>*{min-width:0}
+ .album-language-compact{min-width:0;flex-wrap:wrap}
+ .album-language-compact select{max-width:100%;min-width:0}
+ .binder-toolbar{align-items:stretch;min-width:0}
+ .binder-toolbar label{min-width:0;flex-wrap:wrap}
+ .binder-toolbar select,.binder-layout-compact select{min-width:0;max-width:100%}
+ .binder-spread,.binder-page,.binder-pocket-grid,.binder-pocket{min-width:0;max-width:100%}
+ .binder-pocket-card,.binder-card-sleeve,.binder-card-info{min-width:0;max-width:100%;box-sizing:border-box}
+ .binder-pocket-actions{min-width:0;flex-wrap:wrap}
+ .binder-pocket-actions button{min-width:0;overflow-wrap:anywhere}
+ .binder-navigation{justify-content:space-between}
+ .binder-navigation .modal-action{min-width:0;flex:1 1 auto}
+ .binder-navigation span{flex:1 1 100%;order:-1}
+ .modal-backdrop,.picker-backdrop,.zoom-backdrop,.card-detail-backdrop,.album-customize-backdrop{padding:10px;align-items:flex-start;overflow-y:auto}
+ .pokemon-modal,.picker-panel,.card-detail-panel,.album-customize-panel{width:100%;max-width:100%;max-height:calc(100dvh - 20px);min-width:0;margin:auto;overflow-x:hidden;overflow-y:auto}
+ .pokemon-modal{padding:16px}
+ .picker-panel{padding:20px 16px}
+ .picker-actions>*{flex:1 1 120px;min-width:0}
+ .customize-actions>*{flex:1 1 120px;min-width:0}
+ .stamp-options,.sleeve-options{min-width:0}
+ .zoom-backdrop img{max-width:100%;max-height:calc(100dvh - 90px);object-fit:contain}
+ .save-toast{width:calc(100% - 28px);max-width:420px;justify-content:center;text-align:center}
+}
+@media(max-width:420px){
+ .wrap{padding-left:10px;padding-right:10px}
+ .main-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nav-btn{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ .home-choices,.home-summary,.album-collections-grid,.tcg-card-grid,.album-grid{grid-template-columns:minmax(0,1fr)}
+ .filters{grid-template-columns:minmax(0,1fr)}
+ .field:first-child{grid-column:auto}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .binder-spread{padding:7px;gap:9px}
+ .binder-page{padding:7px}
+ .binder-pocket-grid{gap:5px}
+ .binder-pocket-actions button{padding:4px 1px}
+ .binder-navigation{gap:6px}
+ .binder-navigation .modal-action{padding:8px 6px;font-size:10px}
+ .album-customize-panel{padding:15px}
+ .stamp-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sleeve-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
 </head>
 <body>
 <div id="saveToast" class="save-toast" role="status" aria-live="polite"><span class="toast-check">✓</span><span id="saveToastText">Carta salva no álbum!</span></div>
@@ -1491,7 +1551,7 @@ function enableBinderTouchDrag(album){
  const spread=$('binderSpread');let drag=null,ghost=null,target=null,edgeTimer=null,edgeDirection=0,suppressClick=false;
  const clearEdge=()=>{if(edgeTimer){clearTimeout(edgeTimer);edgeTimer=null}edgeDirection=0};
  const finish=()=>{if(!drag)return;document.removeEventListener('pointermove',onMove);document.removeEventListener('pointerup',onUp);document.removeEventListener('pointercancel',onUp);clearEdge();if(ghost)ghost.remove();if(target)target.classList.remove('drop-target');if(drag.moved&&target){const card=albumCards.find(c=>c.key===drag.key);if(card&&card.collectionId===album.id){const pos=Number(target.dataset.dropPosition),other=albumCards.find(c=>c.collectionId===album.id&&c.position===pos);if(other)other.position=card.position;card.position=pos;save();renderAlbum()}}if(drag.moved){suppressClick=true;setTimeout(()=>suppressClick=false,350)}drag=null;ghost=null;target=null};
- function onMove(e){if(!drag||e.pointerId!==drag.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<9)return;drag.moved=true;e.preventDefault();if(!ghost){ghost=drag.element.cloneNode(true);ghost.style.cssText='position:fixed;z-index:99999;pointer-events:none;width:'+drag.element.getBoundingClientRect().width+'px;opacity:.88;transform:rotate(2deg);filter:drop-shadow(0 12px 18px #0009)';document.body.appendChild(ghost)}ghost.style.left=(e.clientX-ghost.offsetWidth/2)+'px';ghost.style.top=(e.clientY-ghost.offsetHeight/2)+'px';const found=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-position]');if(target&&target!==found)target.classList.remove('drop-target');target=found&&spread.contains(found)?found:null;if(target)target.classList.add('drop-target');
+ function onMove(e){if(!drag||e.pointerId!==drag.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<9)return;drag.moved=true;e.preventDefault();if(!ghost){const cardRect=drag.element.getBoundingClientRect();ghost=drag.element.cloneNode(true);ghost.classList.add('binder-drag-ghost');ghost.style.cssText='position:fixed;z-index:99999;pointer-events:none;box-sizing:border-box;width:'+cardRect.width+'px;height:'+cardRect.height+'px;max-width:'+cardRect.width+'px;max-height:'+cardRect.height+'px;min-width:0;min-height:0;flex:none;overflow:hidden;opacity:.9;transform:rotate(1deg);transform-origin:center;filter:drop-shadow(0 8px 14px #0009)';const ghostSleeve=ghost.querySelector('.binder-card-sleeve');if(ghostSleeve){ghostSleeve.style.boxSizing='border-box';ghostSleeve.style.width='100%';ghostSleeve.style.height='100%';ghostSleeve.style.minHeight='0';ghostSleeve.style.flex='1 1 auto'}document.body.appendChild(ghost)}ghost.style.left=(e.clientX-ghost.offsetWidth/2)+'px';ghost.style.top=(e.clientY-ghost.offsetHeight/2)+'px';const found=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop-position]');if(target&&target!==found)target.classList.remove('drop-target');target=found&&spread.contains(found)?found:null;if(target)target.classList.add('drop-target');
  const rect=spread.getBoundingClientRect(),mobile=matchMedia('(max-width:760px)').matches,edge=mobile?48:52;let dir=0;if(mobile){if(e.clientY<70)dir=-1;else if(e.clientY>window.innerHeight-70)dir=1}else{if(e.clientX<rect.left+edge)dir=-1;else if(e.clientX>rect.right-edge)dir=1}
  if(dir!==edgeDirection){clearEdge();edgeDirection=dir;if(dir)edgeTimer=setTimeout(()=>{if(!drag||edgeDirection!==dir)return;const max=Number($('albumBinder').dataset.spreads||1)-1,next=Math.max(0,Math.min(max,albumPageSpread+dir));if(next!==albumPageSpread){albumPageSpread=next;renderAlbum();target=null}},650)}}
  function onUp(e){if(!drag||e.pointerId!==drag.pointerId)return;finish()}
