@@ -696,6 +696,20 @@ button:focus-visible,[role="button"]:focus-visible{
  .binder-pocket-actions button{font-size:8px}
 }
 </style>
+
+<style id="binder-container-responsive-type">
+/* A tipografia acompanha a largura real de cada bolso: 2x2 cresce, 4x4 reduz. */
+.binder-pocket{container-type:inline-size}
+.binder-pocket-card strong{font-size:clamp(10px,10cqi,22px)!important;line-height:1.18}
+.binder-pocket-card small{font-size:clamp(9px,7.5cqi,16px)!important;line-height:1.18}
+.binder-pocket-actions button{font-size:clamp(9px,7.5cqi,15px)!important;line-height:1.15;padding:5px 3px}
+@media(max-width:760px){
+ .binder-pocket-card strong{font-size:clamp(10px,10cqi,20px)!important}
+ .binder-pocket-card small{font-size:clamp(9px,7.5cqi,14px)!important}
+ .binder-pocket-actions button{font-size:clamp(9px,7.5cqi,13px)!important}
+}
+</style>
+
 </head>
 <body>
 <div id="saveToast" class="save-toast" role="status" aria-live="polite"><span class="toast-check">✓</span><span id="saveToastText">Carta salva no álbum!</span></div>
@@ -725,7 +739,7 @@ button:focus-visible,[role="button"]:focus-visible{
  <div class="home-search-heading"><div><div class="eyebrow">BUSCA RÁPIDA</div><h3>Encontre uma carta.</h3><p>Pesquise pelo Pokémon ou pela numeração, como 002/69.</p></div></div>
  <div class="home-search-controls"><input id="homeCardSearch" type="search" placeholder="Nome da carta ou número (ex.: 002/69)" autocomplete="off"><select id="homeCardSearchLanguage" class="home-search-language" aria-label="Idioma das cartas"><option value="all">Todos os idiomas</option><option value="en">Inglês</option><option value="ja">Japonês</option><option value="zh-tw">Chinês tradicional</option><option value="zh-cn">Chinês simplificado</option><option value="pt">Português</option><option value="pt-br">Português (Brasil)</option><option value="fr">Francês</option><option value="de">Alemão</option><option value="es">Espanhol</option><option value="es-mx">Espanhol (México)</option><option value="it">Italiano</option><option value="ko">Coreano</option><option value="id">Indonésio</option><option value="th">Tailandês</option></select></div>
  <div id="homeCardSearchStatus" class="home-search-status" aria-live="polite"></div><div id="homeCardSearchResults" class="home-card-search-results"></div><div id="homeSearchPagination" class="home-search-pagination"></div>
-</section><div class="home-version">Versão 1.4.2 <span>·</span> Atualizado em 31/12/2026</div></section>
+</section><div class="home-version">Versão 1.4.3 <span>·</span> Atualizado em 31/12/2026</div></section>
 
 <div id="dexView" class="app-view">
 <section id="pokedexCollectionsPanel" class="pokedex-collections-panel"><div class="hero compact-hero"><div><div class="eyebrow">Suas coleções Pokémon</div><h2>Minhas Pokédex.</h2><p>Crie listas independentes e acompanhe o progresso de cada uma.</p></div><button class="modal-action owned-action" id="newPokedexBtn" type="button">＋ Criar minha Pokédex</button></div><div class="album-list-heading"><div><div class="eyebrow">Suas listas</div><h3>Minhas Pokédex</h3></div><span id="pokedexCollectionCount"></span></div><div class="album-collections-grid" id="pokedexCollectionsGrid"></div></section><div id="pokedexWorkspace" hidden><div class="dex-workspace-toolbar"><button class="modal-action" id="backToPokedexes" type="button">← Minhas Pokédex</button><div class="dex-workspace-actions"><button class="modal-action" id="renamePokedexBtn" type="button">Renomear</button><button class="modal-action danger-action" id="deletePokedexBtn" type="button">Excluir</button></div></div><div class="dex-active-name" id="activePokedexName"></div><div class="dex-add-pokemon-wrap"><button class="modal-action owned-action" id="addPokemonToDexBtn" type="button" hidden>＋ Adicionar Pokémon</button></div><section class="hero">
