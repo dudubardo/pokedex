@@ -905,7 +905,8 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
   // "Todos" prioriza inglês. Só consulta outros idiomas quando a página solicitada
   // ainda não tem 24 cartas em inglês (ou quando a busca exata não encontrou nada).
   if(allLanguages&&(exactNumber?cards.length===0:cards.length<page*pageSize)){
-   for(const lang of CARD_LANGUAGES.filter(code=>code!=='en')){
+   const fallbackLanguages=['ja','zh-tw','zh-cn',...CARD_LANGUAGES.filter(code=>!['en','ja','zh-tw','zh-cn'].includes(code))];
+   for(const lang of fallbackLanguages){
     if(token!==homeSearchToken)return;
     try{
      const extra=await fetchHomeSearchLanguage(lang,query,numberMatch,dexIds,pagesToFetch,apiPageSize);
@@ -928,7 +929,7 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
    cards=cards.filter(c=>[c.set?.cardCount?.official,c.set?.cardCount?.total].some(total=>total!=null&&normalizeHomeNum(total)===normalizeHomeNum(numberMatch[2])));
   }else{
    const languageOrder=allLanguages?CARD_LANGUAGES:languages;
-   cards.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''))||languageOrder.indexOf(a.language)-languageOrder.indexOf(b.language));
+   cards.sort((a,b)=>languageOrder.indexOf(a.language)-languageOrder.indexOf(b.language)||String(a.name||'').localeCompare(String(b.name||'')));
   }
   if(token!==homeSearchToken)return;
   const totalMatches=cards.length,shown=cards.slice((page-1)*pageSize,page*pageSize);
