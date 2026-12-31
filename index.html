@@ -1226,8 +1226,8 @@ function homeLanguageLabel(lang){
  return labels[lang]||String(lang||'').toUpperCase();
 }
 
-async function fetchHomeSearchLanguage(lang,query,numberMatch,dexIds,pagesToFetch,apiPageSize){
- const filter=numberMatch?'localId='+encodeURIComponent(String(Number(numberMatch[1]))):'name='+encodeURIComponent(query);
+async function fetchHomeSearchLanguage(lang,query,numberMatch,promoMatch,dexIds,pagesToFetch,apiPageSize){
+ const filter=promoMatch?'id=eq:'+encodeURIComponent(promoMatch[1].toLowerCase()+'-'+promoMatch[2]):numberMatch?'localId='+encodeURIComponent(String(Number(numberMatch[1]))):'name='+encodeURIComponent(query);
  if(dexIds.length){
   const batches=await Promise.all(dexIds.map(async dex=>{
    const parts=await Promise.all(Array.from({length:pagesToFetch},(_,i)=>fetchHomeSearchPage(lang,'dexId=eq:'+dex,i+1,apiPageSize)));
@@ -1245,13 +1245,16 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
  if(!query){holder.innerHTML='';pagination.innerHTML='';status.textContent='Digite o nome de um Pokémon ou uma numeração para começar.';return}
  const selectedLanguage=languageSelect?.value||'all',allLanguages=selectedLanguage==='all';
  const languages=allLanguages?CARD_LANGUAGES:[selectedLanguage];
- const numberMatch=query.match(/^0*([0-9]+)(?:\s*\/\s*0*([0-9]+))?$/),exactNumber=Boolean(numberMatch?.[2]);
+ const numberMatch=query.match(/^0*([0-9]+)(?:\s*\/\s*0*([0-9]+))?$/);
+ // Aceita identificadores de coleção como MEP 027, MEP027 ou MEP-027.
+ const promoMatch=query.match(/^([a-z0-9]+(?:-[a-z0-9]+)*)\s*-?\s*0*([0-9]+)$/i);
+ const exactPromo=Boolean(promoMatch),exactNumber=Boolean(numberMatch?.[2])||exactPromo;
  const apiPageSize=exactNumber?250:pageSize,pagesToFetch=exactNumber?1:page;
  status.textContent=allLanguages?'Consultando todos os idiomas (até 3 simultâneos)...':'Consultando o catálogo em '+homeLanguageLabel(selectedLanguage)+'...';
  pagination.innerHTML='';
  try{
   const normalizedQuery=query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const matchingPokemon=numberMatch?[]:catalog.filter(p=>[p.nameDisplay,titleName(String(p.name||'').split('-')[0]),p.name,p.label].some(value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()===normalizedQuery));
+  const matchingPokemon=(numberMatch||promoMatch)?[]:catalog.filter(p=>[p.nameDisplay,titleName(String(p.name||'').split('-')[0]),p.name,p.label].some(value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()===normalizedQuery));
   const dexIds=[...new Set(matchingPokemon.map(p=>Number(p.dexId||p.id)).filter(Boolean))];
   let cards=[],consultedLanguages=[];
   if(allLanguages){
@@ -1261,7 +1264,7 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
     while(languageIndex<languages.length){
      const lang=languages[languageIndex++];
      if(token!==homeSearchToken)return;
-     try{resultsByLanguage.set(lang,await fetchHomeSearchLanguage(lang,query,numberMatch,dexIds,pagesToFetch,apiPageSize))}
+     try{resultsByLanguage.set(lang,await fetchHomeSearchLanguage(lang,query,numberMatch,promoMatch,dexIds,pagesToFetch,apiPageSize))}
      catch(error){console.warn('Falha ao consultar idioma '+lang,error)}
     }
    }
@@ -1271,7 +1274,7 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
    cards=languages.flatMap(lang=>resultsByLanguage.get(lang)||[]);
   }else{
    const lang=languages[0];
-   cards=await fetchHomeSearchLanguage(lang,query,numberMatch,dexIds,pagesToFetch,apiPageSize);
+   cards=await fetchHomeSearchLanguage(lang,query,numberMatch,promoMatch,dexIds,pagesToFetch,apiPageSize);
    consultedLanguages=[lang];
   }
   // Evita duplicatas. Em busca por numeração, a mesma carta pode aparecer em vários
@@ -1282,7 +1285,11 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
    if(!unique.has(key))unique.set(key,card);
   }
   cards=[...unique.values()];
-  if(exactNumber){
+  if(exactPromo){
+   // Busca por código de coleção + número exato (ex.: MEP 027 -> mep-027).
+   cards=cards.filter(c=>c.id.toLowerCase()===promoMatch[1].toLowerCase()+'-'+promoMatch[2]);
+   cards=await Promise.all(cards.map(c=>enrichCardSet(c,c.language)));
+  }else if(exactNumber){
    // A busca por 58/162 considera simultaneamente o número local e o total da coleção.
    // Só enriquece os resultados únicos, evitando chamadas repetidas à API de coleções.
    cards=cards.filter(c=>normalizeHomeNum(c.localId)===normalizeHomeNum(numberMatch[1]));
