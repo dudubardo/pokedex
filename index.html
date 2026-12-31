@@ -1185,7 +1185,8 @@ function closeAlbumPicker(){$('albumPicker').classList.remove('open');$('albumPi
 
 
 let saveToastTimer;function showSaveToast(message='Carta salva no álbum!'){const toast=$('saveToast'),label=$('saveToastText');if(!toast||!label)return;label.textContent=message;toast.classList.add('show');clearTimeout(saveToastTimer);saveToastTimer=setTimeout(()=>toast.classList.remove('show'),2200)}
-function nextAlbumPosition(collectionId){const positions=albumCards.filter(c=>c.collectionId===collectionId).map(c=>Number.isInteger(c.position)?c.position:-1);let p=0;while(positions.includes(p))p++;return p}\nfunction saveCardToAlbum(card,p,collectionId){
+function nextAlbumPosition(collectionId){const positions=albumCards.filter(c=>c.collectionId===collectionId).map(c=>Number.isInteger(c.position)?c.position:-1);let p=0;while(positions.includes(p))p++;return p}
+function saveCardToAlbum(card,p,collectionId){
  const cardLang=card.language||'en',key=albumKey(cardLang,card.id);
  if(!isInAlbum(cardLang,card.id)){
   manualUnowned.delete(p.key);
