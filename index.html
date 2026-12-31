@@ -890,13 +890,13 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
  if(!query){holder.innerHTML='';pagination.innerHTML='';status.textContent='Digite o nome de um Pokémon ou uma numeração para começar.';return}
  const selectedLanguage=languageSelect?.value||'all',allLanguages=selectedLanguage==='all';
  const languages=allLanguages?CARD_LANGUAGES:[selectedLanguage];
- const numberMatch=query.match(/^0*([0-9]+)(?:\\s*\\/\\s*0*([0-9]+))?$/),exactNumber=Boolean(numberMatch?.[2]);
+ const numberMatch=query.match(/^0*([0-9]+)(?:\s*\/\s*0*([0-9]+))?$/),exactNumber=Boolean(numberMatch?.[2]);
  const apiPageSize=exactNumber?250:pageSize,pagesToFetch=exactNumber?1:page;
  status.textContent=allLanguages?'Buscando cartas em inglês...':'Consultando o catálogo em '+homeLanguageLabel(selectedLanguage)+'...';
  pagination.innerHTML='';
  try{
-  const normalizedQuery=query.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();
-  const matchingPokemon=numberMatch?[]:catalog.filter(p=>[p.nameDisplay,titleName(String(p.name||'').split('-')[0]),p.name,p.label].some(value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()===normalizedQuery));
+  const normalizedQuery=query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const matchingPokemon=numberMatch?[]:catalog.filter(p=>[p.nameDisplay,titleName(String(p.name||'').split('-')[0]),p.name,p.label].some(value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()===normalizedQuery));
   const dexIds=[...new Set(matchingPokemon.map(p=>Number(p.dexId||p.id)).filter(Boolean))];
   const firstLanguage=allLanguages?'en':languages[0];
   let cards=await fetchHomeSearchLanguage(firstLanguage,query,numberMatch,dexIds,pagesToFetch,apiPageSize);
