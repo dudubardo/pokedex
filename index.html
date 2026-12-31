@@ -536,7 +536,7 @@ button:focus-visible,[role="button"]:focus-visible{
  <div class="home-search-heading"><div><div class="eyebrow">BUSCA RÁPIDA</div><h3>Encontre uma carta.</h3><p>Pesquise pelo Pokémon ou pela numeração, como 002/69.</p></div></div>
  <div class="home-search-controls"><input id="homeCardSearch" type="search" placeholder="Nome da carta ou número (ex.: 002/69)" autocomplete="off"><select id="homeCardSearchLanguage" class="home-search-language" aria-label="Idioma das cartas"><option value="all">Todos os idiomas</option><option value="en">Inglês</option><option value="ja">Japonês</option><option value="zh-tw">Chinês tradicional</option><option value="zh-cn">Chinês simplificado</option><option value="pt">Português</option><option value="pt-br">Português (Brasil)</option><option value="fr">Francês</option><option value="de">Alemão</option><option value="es">Espanhol</option><option value="es-mx">Espanhol (México)</option><option value="it">Italiano</option><option value="ko">Coreano</option><option value="id">Indonésio</option><option value="th">Tailandês</option></select></div>
  <div id="homeCardSearchStatus" class="home-search-status" aria-live="polite"></div><div id="homeCardSearchResults" class="home-card-search-results"></div><div id="homeSearchPagination" class="home-search-pagination"></div>
-</section><div class="home-version">Versão 1.1.4 <span>·</span> Atualizado em 30/12/2026</div></section>
+</section><div class="home-version">Versão 1.1.5 <span>·</span> Atualizado em 30/12/2026</div></section>
 <nav class="main-nav home-hidden" id="mainNav" aria-label="Menu principal">
   <button class="nav-btn" data-view="homeView">⌂ Início</button>
   <button class="nav-btn active" data-view="dexView"><img class="nav-mimikyu" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt=""> Pokédex</button>
@@ -909,11 +909,14 @@ async function resolveHomeCardPokemon(card){
 async function fetchPokemonCards(p,lang){
  const dex=Number(p.dexId||p.id);
  if(lang!=='all')return fetchCardsInLanguage(dex,lang);
- const results=[];let languageIndex=0;
- async function languageWorker(){while(languageIndex<CARD_LANGUAGES.length){const code=CARD_LANGUAGES[languageIndex++];try{results.push(await fetchCardsInLanguage(dex,code))}catch(err){console.warn('TCGdex '+code,err);results.push([])}}}
+ // Mostra inglês primeiro para não bloquear a abertura esperando 14 catálogos.
+ return fetchCardsInLanguage(dex,'en');
+}
+async function fetchRemainingPokemonCards(p){
+ const dex=Number(p.dexId||p.id),languages=CARD_LANGUAGES.filter(lang=>lang!=='en'),results=[];let languageIndex=0;
+ async function languageWorker(){while(languageIndex<languages.length){const code=languages[languageIndex++];try{results.push(...await fetchCardsInLanguage(dex,code))}catch(err){console.warn('TCGdex '+code,err)}}}
  await Promise.all(Array.from({length:4},languageWorker));
- const unique=new Map();results.flat().forEach(card=>unique.set(card.language+':'+card.id,card));
- return [...unique.values()].sort((a,b)=>CARD_LANGUAGES.indexOf(a.language)-CARD_LANGUAGES.indexOf(b.language)||a.id.localeCompare(b.id));
+ return results;
 }
 function albumKey(lang,id){return lang+':'+id}
 function isInAlbum(lang,id){return albumCards.some(c=>c.key===albumKey(lang,id))}
@@ -1026,7 +1029,22 @@ async function openPokemon(p){
   $('cardLanguage').addEventListener('change',e=>{currentLanguage=e.target.value;$('cardSearch').value='';loadModalCards(p)});$('cardSearch').addEventListener('input',()=>{currentCardPage=1;renderModalCards(p)});
   loadModalCards(p);
 }
-async function loadModalCards(p){currentCardPage=1;const holder=$('tcgCards');if(!holder)return;holder.innerHTML='<div class="loading"><span class="spinner"></span>Buscando cartas...</div>';try{const cards=await fetchPokemonCards(p,currentLanguage);currentCards=cards;$('modalFoundCount').textContent=cards.length;renderModalCards(p)}catch(err){holder.innerHTML=`<div class="modal-error">Não foi possível carregar as cartas agora.<br><small>${escapeHTML(err.message)}</small><br><button class="modal-action" id="retryCards">Tentar novamente</button></div>`;$('retryCards')?.addEventListener('click',()=>loadModalCards(p))}}
+let modalCardsLoadToken=0;
+async function loadModalCards(p){
+ const token=++modalCardsLoadToken,lang=currentLanguage,holder=$('tcgCards');currentCardPage=1;if(!holder)return;
+ holder.innerHTML='<div class="loading"><span class="spinner"></span>Buscando cartas...</div>';currentCards=[];
+ try{
+  const cards=await fetchPokemonCards(p,lang);if(token!==modalCardsLoadToken)return;
+  currentCards=cards;$('modalFoundCount').textContent=cards.length;renderModalCards(p);
+  if(lang==='all'){
+   $('cardSearchCount').textContent='Mostrando primeiro as cartas em inglês; buscando outros idiomas…';
+   const more=await fetchRemainingPokemonCards(p);if(token!==modalCardsLoadToken||currentLanguage!=='all'||currentPokemon?.key!==p.key)return;
+   const unique=new Map([...currentCards,...more].map(card=>[(card.language||'en')+':'+card.id,card]));
+   currentCards=[...unique.values()].sort((a,b)=>CARD_LANGUAGES.indexOf(a.language||'en')-CARD_LANGUAGES.indexOf(b.language||'en')||a.id.localeCompare(b.id));
+   $('modalFoundCount').textContent=currentCards.length;renderModalCards(p);
+  }
+ }catch(err){if(token!==modalCardsLoadToken)return;holder.innerHTML=`<div class="modal-error">Não foi possível carregar as cartas agora.<br><small>${escapeHTML(err.message)}</small><br><button class="modal-action" id="retryCards">Tentar novamente</button></div>`;$('retryCards')?.addEventListener('click',()=>loadModalCards(p))}
+}
 async function renderModalCards(p){
  const holder=$('tcgCards');if(!holder)return;
  $('modalCardCount').textContent=countCards(p.key);$('modalFoundCount').textContent=currentCards.length;
