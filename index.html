@@ -566,6 +566,81 @@ button:focus-visible,[role="button"]:focus-visible{
   .pokedex-folder-copy strong{font-size:17px;line-height:1.25}
 }
 </style>
+
+<style id="album-pokedex-visual-standard">
+/* Padronização visual: álbuns e Pokédex */
+#albumView .album-collections-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  max-width:850px;
+  margin-left:0;
+  margin-right:auto;
+  gap:18px;
+}
+#albumView .album-folder{
+  min-height:190px;
+  gap:20px;
+  padding:22px;
+  border-radius:22px;
+}
+#albumView .album-folder-art{
+  flex:0 0 142px;
+  width:142px;
+  height:126px;
+  border-radius:17px;
+}
+#albumView .album-folder-art img{
+  width:72px;
+  height:96px;
+  left:calc(12px + var(--preview-index)*25px);
+  bottom:5px;
+}
+#albumView .album-folder-empty{font-size:42px}
+#albumView .album-folder-copy strong{font-size:20px;line-height:1.25}
+#albumView .album-folder-copy small{font-size:12px}
+#albumView .album-folder-arrow{font-size:27px;flex:0 0 auto}
+#albumView .album-folder.selected{
+  border-color:#a78bfa;
+  background:linear-gradient(145deg,#352b4a,#211d2e);
+}
+.modal-action.owned-action,
+.album-controls-simple .album-new{
+  background:#214333;
+  border-color:#477e60;
+  color:#b6f5d0;
+}
+.modal-action.owned-action:hover,
+.album-controls-simple .album-new:hover{
+  background:#28543f;
+  border-color:#65a780;
+  color:#e0ffec;
+}
+@media(max-width:600px){
+  #albumView .album-collections-grid{
+    grid-template-columns:minmax(0,1fr);
+    max-width:100%;
+  }
+  #albumView .album-folder{
+    min-height:150px;
+    gap:16px;
+    padding:16px 18px;
+    border-radius:18px;
+  }
+  #albumView .album-folder-art{
+    flex-basis:122px;
+    width:122px;
+    height:110px;
+  }
+  #albumView .album-folder-art img{
+    width:57px;
+    height:76px;
+    left:calc(8px + var(--preview-index)*21px);
+    bottom:3px;
+  }
+  #albumView .album-folder-copy strong{font-size:17px;line-height:1.25}
+  #albumView .album-folder-copy small{font-size:11px}
+}
+</style>
+
 </head>
 <body>
 <div id="saveToast" class="save-toast" role="status" aria-live="polite"><span class="toast-check">✓</span><span id="saveToastText">Carta salva no álbum!</span></div>
@@ -591,7 +666,7 @@ button:focus-visible,[role="button"]:focus-visible{
  <div class="home-search-heading"><div><div class="eyebrow">BUSCA RÁPIDA</div><h3>Encontre uma carta.</h3><p>Pesquise pelo Pokémon ou pela numeração, como 002/69.</p></div></div>
  <div class="home-search-controls"><input id="homeCardSearch" type="search" placeholder="Nome da carta ou número (ex.: 002/69)" autocomplete="off"><select id="homeCardSearchLanguage" class="home-search-language" aria-label="Idioma das cartas"><option value="all">Todos os idiomas</option><option value="en">Inglês</option><option value="ja">Japonês</option><option value="zh-tw">Chinês tradicional</option><option value="zh-cn">Chinês simplificado</option><option value="pt">Português</option><option value="pt-br">Português (Brasil)</option><option value="fr">Francês</option><option value="de">Alemão</option><option value="es">Espanhol</option><option value="es-mx">Espanhol (México)</option><option value="it">Italiano</option><option value="ko">Coreano</option><option value="id">Indonésio</option><option value="th">Tailandês</option></select></div>
  <div id="homeCardSearchStatus" class="home-search-status" aria-live="polite"></div><div id="homeCardSearchResults" class="home-card-search-results"></div><div id="homeSearchPagination" class="home-search-pagination"></div>
-</section><div class="home-version">Versão 1.2.9 <span>·</span> Atualizado em 31/12/2026</div></section>
+</section><div class="home-version">Versão 1.3.0 <span>·</span> Atualizado em 31/12/2026</div></section>
 <nav class="main-nav home-hidden" id="mainNav" aria-label="Menu principal">
   <button class="nav-btn" data-view="homeView">⌂ Início</button>
   <button class="nav-btn active" data-view="dexView"><img class="nav-mimikyu" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/778.png" alt=""> Pokédex</button>
