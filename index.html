@@ -1274,14 +1274,21 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
    cards=await fetchHomeSearchLanguage(lang,query,numberMatch,dexIds,pagesToFetch,apiPageSize);
    consultedLanguages=[lang];
   }
-  // Evita duplicatas e mantém inglês no começo, seguido dos idiomas consultados.
+  // Evita duplicatas. Em busca por numeração, a mesma carta pode aparecer em vários
+  // idiomas; nesse caso mantemos uma única versão por carta/coleção, priorizando inglês.
   const unique=new Map();
-  for(const card of cards){const key=(card.language||firstLanguage)+':'+card.id;if(!unique.has(key))unique.set(key,card)}
+  for(const card of cards){
+   const key=exactNumber?card.id:(card.language||firstLanguage)+':'+card.id;
+   if(!unique.has(key))unique.set(key,card);
+  }
   cards=[...unique.values()];
   if(exactNumber){
+   // A busca por 58/162 considera simultaneamente o número local e o total da coleção.
+   // Só enriquece os resultados únicos, evitando chamadas repetidas à API de coleções.
    cards=cards.filter(c=>normalizeHomeNum(c.localId)===normalizeHomeNum(numberMatch[1]));
    cards=await Promise.all(cards.map(c=>enrichCardSet(c,c.language)));
-   cards=cards.filter(c=>[c.set?.cardCount?.official,c.set?.cardCount?.total].some(total=>total!=null&&normalizeHomeNum(total)===normalizeHomeNum(numberMatch[2])));
+   cards=cards.filter(c=>[c.set?.cardCount?.official,c.set?.cardCount?.total]
+    .some(total=>total!=null&&normalizeHomeNum(total)===normalizeHomeNum(numberMatch[2])));
   }else{
    const languageOrder=allLanguages?CARD_LANGUAGES:languages;
    cards.sort((a,b)=>languageOrder.indexOf(a.language)-languageOrder.indexOf(b.language)||String(a.name||'').localeCompare(String(b.name||'')));
