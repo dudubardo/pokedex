@@ -1257,8 +1257,8 @@ async function searchHomeCards(page=1,existingToken=null,ui=null){
  const selectedLanguage=languageSelect?.value||'all',allLanguages=selectedLanguage==='all';
  const languages=allLanguages?CARD_LANGUAGES:[selectedLanguage];
  const numberMatch=query.match(/^0*([0-9]+)(?:\s*\/\s*0*([0-9]+))?$/);
- // Aceita identificadores de coleção como MEP 027, MEP027 ou MEP-027.
- const promoMatch=query.match(/^([a-z0-9]+(?:-[a-z0-9]+)*)\s*-?\s*0*([0-9]+)$/i);
+ // Aceita identificadores como MEP 027, MEP PT 027, MEP-PT-027, MEP027 ou MEP-027.
+ const promoMatch=query.match(/^([a-z0-9]+)(?:[\s-]+pt)?[\s-]*0*([0-9]+)$/i);
  const exactPromo=Boolean(promoMatch),exactNumber=Boolean(numberMatch?.[2])||exactPromo;
  const apiPageSize=exactNumber?250:pageSize,pagesToFetch=exactNumber?1:page;
  status.textContent=allLanguages?'Consultando todos os idiomas (até 3 simultâneos)...':'Consultando o catálogo em '+homeLanguageLabel(selectedLanguage)+'...';
